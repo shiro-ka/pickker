@@ -537,6 +537,32 @@
             t.splice(i, 3, block);
           }
         });
+        md.core.ruler.push('figure_images', state =&gt; {
+          let inFigure = 0;
+          const t = state.tokens;
+          for (let i = 0; i &lt; t.length; i++) {
+            if (t[i].type === 'html_block') {
+              for (const m of t[i].content.matchAll(/&lt;(\/?)figure\b/gi)) inFigure += m[1] ? -1 : 1;
+              continue;
+            }
+            if (inFigure &lt;= 0 || t[i].type !== 'paragraph_open' || t[i + 2]?.type !== 'paragraph_close') continue;
+            const c = t[i + 1].children || [];
+            const images = c.filter(x =&gt; x.type === 'image');
+            if (!images.length || !c.every(x =&gt; x.type === 'image' || x.type === 'softbreak' || x.type === 'hardbreak' || (x.type === 'text' &amp;&amp; !x.content.trim()))) continue;
+            t[i + 1].children = images;
+            t[i].hidden = t[i + 2].hidden = true;
+          }
+        });
+        const defaultImage = md.renderer.rules.image;
+        md.renderer.rules.image = (tokens, idx, options, env, self) =&gt; {
+          const token = tokens[idx];
+          const src = token.attrGet('src');
+          if (src &amp;&amp; BLOGGER_IMAGE.test(src)) {
+            token.attrSet('src', bigImage(src));
+            token.attrSet('loading', 'lazy');
+          }
+          return defaultImage(tokens, idx, options, env, self);
+        };
         const defaultLinkOpen = md.renderer.rules.link_open || ((t, i, o, e, s) =&gt; s.renderToken(t, i, o));
         md.renderer.rules.link_open = (tokens, idx, options, env, self) =&gt; {
           const href = tokens[idx].attrGet('href');
