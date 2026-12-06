@@ -174,7 +174,12 @@
     if (!el || !window.markdownit) return;
     const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
     let src = normalizeBloggerImages(decode(el.innerHTML.replace(/<p[^>]*>\s*/gi, '').replace(/\s*<\/p>/gi, '\n\n')));
-    src = src.replace(/\n{3,}/g, m => '\n\n' + '<br>\n\n'.repeat(m.length - 2));
+    let inFigure = 0, from = 0;
+    src = src.replace(/\n{3,}/g, (m, at) => {
+      for (const t of src.slice(from, at).matchAll(/<(\/?)figure\b/gi)) inFigure += t[1] ? -1 : 1;
+      from = at;
+      return inFigure > 0 ? '\n\n' : '\n\n' + '<br>\n\n'.repeat(m.length - 2);
+    });
     el.innerHTML = markdownToHTML(src);
   }
 
