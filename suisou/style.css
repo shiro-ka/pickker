@@ -1,7 +1,7 @@
 @import url("https://suisou.pages.dev/v3/suisou.css") layer(suisou);
 
 :root {
-  --suisou-font: "M PLUS Rounded 1c", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  --suisou-font: "Font Aq UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   --pickker-side: 18rem;
 }
 
