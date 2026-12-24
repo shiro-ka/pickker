@@ -194,6 +194,38 @@ dialog:not([open]) { display: none; }
   grid-column: 1 / -1;
   margin-block-start: 0;
 }
+.typeset :where(figure.carousel:has(> :is(img, video) ~ :is(img, video))) {
+  container-type: inline-size;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+.typeset :where(figure.carousel:has(> :is(img, video) ~ :is(img, video))):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.typeset :where(figure.carousel:has(> :is(img, video) ~ :is(img, video)) > :is(img, video)) {
+  grid-row: 1;
+  width: auto;
+  height: auto;
+  max-width: 80cqi;
+  max-height: min(30rem, 50svh);
+  margin: 0;
+  scroll-snap-align: center;
+}
+.typeset :where(figure.carousel:has(> :is(img, video) ~ :is(img, video)) > :is(img, video) ~ :is(img, video)) { margin-inline-start: var(--space-2); }
+.typeset :where(figure.carousel:has(> :is(img, video) ~ :is(img, video)) > :nth-child(1 of :is(img, video))) { margin-inline-start: 50cqi; }
+.typeset :where(figure.carousel:has(> :is(img, video) ~ :is(img, video)) > :nth-last-child(1 of :is(img, video))) { margin-inline-end: 50cqi; }
+.typeset :where(figure.carousel:has(> :is(img, video) ~ :is(img, video)) > figcaption) {
+  grid-row: 2;
+  grid-column: 1;
+  justify-self: center;
+  width: 100cqi;
+  margin-inline: -50cqi;
+  translate: 25cqi 0;
+}
 .typeset :where(dt) { color: var(--color-text-note); font-weight: 700; }
 .typeset :where(dd) { margin-block-start: var(--space-1); padding-inline-start: var(--space-4); }
 .typeset :where(dd + dt) { margin-block-start: var(--space-3); }
