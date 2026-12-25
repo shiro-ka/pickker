@@ -333,7 +333,11 @@
       if (!v) return '';
       try { const u = new URL(v, base); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; }
     };
-    const pick = v => typeof v === 'string' ? v : v ? v[lang] || v['en-US'] || Object.values(v)[0] || '' : '';
+    const sameHost = (s, u) => {
+      if (/\s/.test(s)) return false;
+      try { return new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s).hostname === u.hostname; } catch { return false; }
+    };
+    const pick = v => typeof v === 'string' ? v : v ? v[lang] || v[v._default] || v['en-US'] || Object.values(v).find(x => typeof x === 'string' && x !== v._default) || '' : '';
     const get = url => fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(WAIT) })
       .then(r => { if (!r.ok) throw new Error(r.status); return r; });
     const getJSON = url => get(url).then(r => r.json());
@@ -398,7 +402,7 @@
       </div>`;
     const insert = (u, a, p, d) => {
       const text = clean(a.textContent);
-      const name = text && !(webURL(text) && /^\S+$/.test(text)) ? text : '';
+      const name = text && !sameHost(text, u) ? text : '';
       const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
       const tpl = document.createElement('template');
       tpl.innerHTML = cardHTML(u, {

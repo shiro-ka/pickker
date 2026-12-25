@@ -715,7 +715,11 @@
         if (!v) return '';
         try { const u = new URL(v, base); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; }
       };
-      const pick = v =&gt; typeof v === 'string' ? v : v ? v[lang] || v['en-US'] || Object.values(v)[0] || '' : '';
+      const sameHost = (s, u) =&gt; {
+        if (/\s/.test(s)) return false;
+        try { return new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s).hostname === u.hostname; } catch { return false; }
+      };
+      const pick = v =&gt; typeof v === 'string' ? v : v ? v[lang] || v[v._default] || v['en-US'] || Object.values(v).find(x =&gt; typeof x === 'string' &amp;&amp; x !== v._default) || '' : '';
       const get = url =&gt; fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(WAIT) })
         .then(r =&gt; { if (!r.ok) throw new Error(r.status); return r; });
       const getJSON = url =&gt; get(url).then(r =&gt; r.json());
@@ -780,7 +784,7 @@
         &lt;/div&gt;`;
       const insert = (u, a, p, d) =&gt; {
         const text = clean(a.textContent);
-        const name = text &amp;&amp; !(webURL(text) &amp;&amp; /^\S+$/.test(text)) ? text : '';
+        const name = text &amp;&amp; !sameHost(text, u) ? text : '';
         const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
         const tpl = document.createElement('template');
         tpl.innerHTML = cardHTML(u, {
