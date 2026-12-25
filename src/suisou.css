@@ -1,4 +1,4 @@
-/*! Suisou 2cc9c80 — 全部入り（テーマ切替あり）
+/*! Suisou bd5e2ff — 全部入り（テーマ切替あり）
  * https://github.com/shiro-ka/Suisou
  * 生成物。編集しない。 */
 [data-suisou-theme] {
@@ -283,6 +283,7 @@
   font-family: var(--suisou-font);
   font-size: var(--suisou-fs-14);
   line-height: calc(20 / 14);
+  line-break: strict;
   overflow-wrap: break-word;
   background: var(--suisou-color-bg);
   color: var(--suisou-color-text);
