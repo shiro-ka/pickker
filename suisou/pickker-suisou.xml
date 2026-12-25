@@ -76,7 +76,7 @@
       flex-direction: column;
       min-height: 0;
     }
-    .side-toc &gt; .js-toc {
+    .side-toc &gt; ul {
       min-height: 0;
       overflow-y: auto;
     }
@@ -101,7 +101,7 @@
       list-style: none;
     }
     .side-posts &gt; li:empty,
-    .side-posts &gt; .js-popular-item:nth-child(n + 2) { display: none; }
+    .side-posts &gt; .side-posts-popular:nth-child(n + 2) { display: none; }
 
     @media (width &gt;= 1024px) {
       .site-body { grid-template-columns: minmax(0, 1fr) var(--pickker-side); }
@@ -281,8 +281,8 @@
               </article>
             <b:elseif cond='data:view.isMultipleItems'/>
               <header class='feed-heading js-feed-heading' data-suisou-text='typeset' data-suisou-tray=''/>
-              <div class='feed-cards js-feed-index'/>
-              <nav aria-label='ページ' class='feed-pages js-feed-pagination'/>
+              <div class='feed-cards js-feed-cards'/>
+              <nav aria-label='ページ' class='feed-pages js-feed-pages'/>
               <noscript>
                 <div class='feed-noscript' data-suisou-text='typeset' data-suisou-tray=''>
                   <ul>
@@ -347,14 +347,14 @@
             <b:widget-setting name='timeRange'>LAST_MONTH</b:widget-setting>
           </b:widget-settings>
           <b:includable id='main'>
-            <section aria-label='関連記事' class='side-popular' data-suisou-tray=''>
+            <section class='side-popular' data-suisou-tray='' expr:aria-label='data:view.isPost ? &quot;関連記事&quot; : &quot;人気の記事&quot;'>
               <ul class='side-posts'>
                 <b:if cond='data:view.isPost'>
                   <b:loop values='data:posts' var='post'>
-                    <li class='js-popular-item'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
+                    <li class='side-posts-popular js-side-popular'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                   </b:loop>
-                  <li class='js-label-post'/>
-                  <li class='js-random-post'/>
+                  <li class='js-side-label'/>
+                  <li class='js-side-random'/>
                 <b:else/>
                   <b:loop values='data:posts' var='post'>
                     <li><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
@@ -365,7 +365,7 @@
           </b:includable>
         </b:widget>
       </b:section>
-      <nav aria-label='ラベルと目次' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
+      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc js-side-toc' data-suisou-tray=''>
             <h2 class='side-heading' data-suisou-text='fs-14 fw-700'>目次</h2>
@@ -454,7 +454,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () =&gt; {
-      for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
+      for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
         try { step(); } catch (e) { console.error(e); }
       }
     });
@@ -703,13 +703,17 @@
       addEventListener('hashchange', update);
     }
 
+    function markCarousel() {
+      $$('.js-post-body figure.carousel').forEach(f =&gt; f.setAttribute('data-suisou-layout', 'carousel'));
+    }
+
     function markZoomable() {
       if (modal) $$('.js-post-body img').forEach(img =&gt; { if (zoomable(img)) img.tabIndex = 0; });
     }
 
     function loadLinkCards() {
       const KEY = 'card:', TTL = 7 * 864e5, RETRY = 864e5, LIMIT = 512e3, WAIT = 8000;
-      const cache = {
+      const cardCache = {
         get(u) {
           try {
             const o = JSON.parse(localStorage.getItem(KEY + u) || 'null');
@@ -792,7 +796,7 @@
         if (u.hostname === 'github.com') return fromGitHub(u);
         return fromPage(u.href);
       };
-      const cardHTML = (u, d) =&gt; `&lt;div class='link-card' data-suisou-item=''&gt;
+      const linkCardHTML = (u, d) =&gt; `&lt;div class='link-card' data-suisou-item=''&gt;
           &lt;a data-suisou-item='media' href='${esc(u.href)}' target='_blank' rel='noopener noreferrer'&gt;
             &lt;span data-suisou-item='media-content'&gt;
               &lt;header&gt;&lt;span data-suisou-text='clamp-2'&gt;${esc(d.title)}&lt;/span&gt;${d.host ? `&lt;span&gt;${esc(d.host)}&lt;/span&gt;` : ''}&lt;/header&gt;
@@ -807,7 +811,7 @@
         const name = text &amp;&amp; !sameHost(text, u) ? text : '';
         const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
         const tpl = document.createElement('template');
-        tpl.innerHTML = cardHTML(u, {
+        tpl.innerHTML = linkCardHTML(u, {
           title: d.title || name || u.hostname,
           host: d.title || name ? u.hostname : '',
           description: d.title ? d.description : '',
@@ -817,10 +821,10 @@
         p.replaceWith(tpl.content.firstElementChild);
       };
       const fetchCard = (u, a, p) =&gt; {
-        const c = cache.get(u.href);
+        const c = cardCache.get(u.href);
         if (c) return insert(u, a, p, c);
         lookup(u).catch(() =&gt; ({})).then(d =&gt; {
-          cache.set(u.href, d);
+          cardCache.set(u.href, d);
           insert(u, a, p, d);
         });
       };
@@ -854,10 +858,10 @@
     const PER = 12;
     const esc = s =&gt; String(s).replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({ '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;', "'": '&amp;#39;' })[c]);
 
-    const grid = document.querySelector('.js-feed-index');
-    const pag = document.querySelector('.js-feed-pagination');
+    const cards = document.querySelector('.js-feed-cards');
+    const pageNav = document.querySelector('.js-feed-pages');
     const heading = document.querySelector('.js-feed-heading');
-    if (!grid || !pag) return;
+    if (!cards || !pageNav) return;
 
     const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 
@@ -875,21 +879,21 @@
 
     const feedURL = (n, tz) =&gt; {
       const base = HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '');
-      const p = new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1 });
-      if (query) p.set('q', query);
+      const params = new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1 });
+      if (query) params.set('q', query);
       if (archiveMatch) {
         const [, y, m] = archiveMatch;
         const day = (y, m) =&gt; `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-01T00:00:00${tz}`;
-        p.set('published-min', m ? day(+y, +m) : day(+y, 1));
-        p.set('published-max', m ? (+m === 12 ? day(+y + 1, 1) : day(+y, +m + 1)) : day(+y + 1, 1));
+        params.set('published-min', m ? day(+y, +m) : day(+y, 1));
+        params.set('published-max', m ? (+m === 12 ? day(+y + 1, 1) : day(+y, +m + 1)) : day(+y + 1, 1));
       }
-      return base + '?' + p;
+      return base + '?' + params;
     };
 
-    const cache = {};
-    const fetchPage = n =&gt; cache[n] ??= zone.then(tz =&gt; fetch(feedURL(n, tz)))
+    const pageCache = {};
+    const fetchPage = n =&gt; pageCache[n] ??= zone.then(tz =&gt; fetch(feedURL(n, tz)))
       .then(r =&gt; { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
-      .catch(e =&gt; { delete cache[n]; throw e; });
+      .catch(e =&gt; { delete pageCache[n]; throw e; });
 
     const archiveTitle = () =&gt; {
       const [, y, m] = archiveMatch;
@@ -904,23 +908,23 @@
       h.textContent = title;
       heading.append(h);
       if (count != null) {
-        const p = document.createElement('p');
-        p.textContent = `${count} \u4ef6`;
-        heading.append(p);
+        const note = document.createElement('p');
+        note.textContent = `${count} \u4ef6`;
+        heading.append(note);
       }
     };
     setHeading(null);
 
-    const cardHTML = (p, i) =&gt; {
-      const url = p.link.find(l =&gt; l.rel === 'alternate').href;
-      const thumb = (p.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
-      const [y, m, d] = p.published.$t.slice(0, 10).split('-');
+    const postCardHTML = (post, i) =&gt; {
+      const url = post.link.find(l =&gt; l.rel === 'alternate').href;
+      const thumb = (post.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
+      const [y, m, d] = post.published.$t.slice(0, 10).split('-');
       const date = `${+y}/${+m}/${+d}`;
-      const labels = (p.category || []).map(c =&gt; `&lt;a data-suisou-item='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'&gt;${esc(c.term)}&lt;/a&gt;`).join('');
+      const labels = (post.category || []).map(c =&gt; `&lt;a data-suisou-item='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'&gt;${esc(c.term)}&lt;/a&gt;`).join('');
       return `&lt;article class='feed-card' data-suisou-tray='link' data-suisou-layout='stack gap-1'&gt;
         ${thumb ? `&lt;img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='${i &lt; 4 ? 'eager' : 'lazy'}' alt=''/&gt;` : ''}
-        &lt;time data-suisou-text='fs-12' datetime='${esc(p.published.$t)}'&gt;${date}&lt;/time&gt;
-        &lt;h2 data-suisou-text='fs-16 fw-500'&gt;&lt;a href='${esc(url)}' data-suisou-tray='stretch'&gt;${esc(p.title.$t || '\u30bf\u30a4\u30c8\u30eb\u306a\u3057')}&lt;/a&gt;&lt;/h2&gt;
+        &lt;time data-suisou-text='fs-12' datetime='${esc(post.published.$t)}'&gt;${date}&lt;/time&gt;
+        &lt;h2 data-suisou-text='fs-16 fw-500'&gt;&lt;a href='${esc(url)}' data-suisou-tray='stretch'&gt;${esc(post.title.$t || '\u30bf\u30a4\u30c8\u30eb\u306a\u3057')}&lt;/a&gt;&lt;/h2&gt;
         ${labels ? `&lt;p class='feed-card-labels'&gt;${labels}&lt;/p&gt;` : ''}
       &lt;/article&gt;`;
     };
@@ -929,12 +933,12 @@
     const errorHTML = `&lt;div class='feed-empty' data-suisou-tray=''&gt;&lt;p&gt;\u8a18\u4e8b\u3092\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002&lt;/p&gt;&lt;button type='button' data-suisou-button='' class='js-feed-retry'&gt;\u3082\u3046\u4e00\u5ea6\u8aad\u307f\u8fbc\u3080&lt;/button&gt;&lt;/div&gt;`;
 
     const pageURL = n =&gt; {
-      const p = new URLSearchParams(location.search);
-      n === 1 ? p.delete('page') : p.set('page', n);
-      const q = p.toString();
+      const params = new URLSearchParams(location.search);
+      n === 1 ? params.delete('page') : params.set('page', n);
+      const q = params.toString();
       return location.pathname + (q ? '?' + q : '');
     };
-    const pagHTML = (n, total) =&gt; {
+    const pagesHTML = (n, total) =&gt; {
       if (total &lt;= 1) return '';
       const lo = Math.max(2, n - 1), hi = Math.min(total - 1, n + 1);
       const pages = [1];
@@ -942,47 +946,47 @@
       for (let i = lo; i &lt;= hi; i++) pages.push(i);
       if (hi &lt; total - 1) pages.push(null);
       pages.push(total);
-      return `&lt;ul class='feed-pages-list'&gt;` + pages.map(p =&gt;
-        p === null ? `&lt;li&gt;&lt;span aria-hidden='true'&gt;\u2026&lt;/span&gt;&lt;/li&gt;`
-        : p === n  ? `&lt;li&gt;&lt;a data-suisou-button='' href='${esc(pageURL(p))}' aria-current='page'&gt;${p}&lt;/a&gt;&lt;/li&gt;`
-        :            `&lt;li&gt;&lt;a data-suisou-button='' class='js-pg' data-page='${p}' href='${esc(pageURL(p))}'&gt;${p}&lt;/a&gt;&lt;/li&gt;`
+      return `&lt;ul class='feed-pages-list'&gt;` + pages.map(page =&gt;
+        page === null ? `&lt;li&gt;&lt;span aria-hidden='true'&gt;\u2026&lt;/span&gt;&lt;/li&gt;`
+        : page === n  ? `&lt;li&gt;&lt;a data-suisou-button='' href='${esc(pageURL(page))}' aria-current='page'&gt;${page}&lt;/a&gt;&lt;/li&gt;`
+        :            `&lt;li&gt;&lt;a data-suisou-button='' class='js-feed-page' data-page='${page}' href='${esc(pageURL(page))}'&gt;${page}&lt;/a&gt;&lt;/li&gt;`
       ).join('') + '&lt;/ul&gt;';
     };
 
     let current = 0;
     const loadPage = n =&gt; {
       current = n;
-      grid.innerHTML = loadingHTML;
-      grid.setAttribute('aria-busy', 'true');
+      cards.innerHTML = loadingHTML;
+      cards.setAttribute('aria-busy', 'true');
       fetchPage(n).then(data =&gt; {
         if (n !== current) return;
         const entries = data.feed.entry || [];
         const total = +data.feed['openSearch$totalResults'].$t;
         const totalPages = Math.ceil(total / PER);
         setHeading(total);
-        grid.innerHTML = entries.length ? entries.map(cardHTML).join('') : emptyHTML;
-        pag.innerHTML = pagHTML(n, totalPages);
+        cards.innerHTML = entries.length ? entries.map(postCardHTML).join('') : emptyHTML;
+        pageNav.innerHTML = pagesHTML(n, totalPages);
         if (n &gt; 1) fetchPage(n - 1).catch(() =&gt; {});
         if (n &lt; totalPages) fetchPage(n + 1).catch(() =&gt; {});
       }).catch(() =&gt; {
         if (n !== current) return;
-        grid.innerHTML = errorHTML;
-        pag.innerHTML = '';
-      }).finally(() =&gt; { if (n === current) grid.removeAttribute('aria-busy'); });
+        cards.innerHTML = errorHTML;
+        pageNav.innerHTML = '';
+      }).finally(() =&gt; { if (n === current) cards.removeAttribute('aria-busy'); });
     };
     const go = n =&gt; { history.pushState({ page: n }, '', pageURL(n)); loadPage(n); scrollTo(0, 0); };
 
-    pag.addEventListener('mouseover', e =&gt; {
-      const a = e.target.closest('.js-pg');
+    pageNav.addEventListener('mouseover', e =&gt; {
+      const a = e.target.closest('.js-feed-page');
       if (a) fetchPage(+a.dataset.page).catch(() =&gt; {});
     });
-    pag.addEventListener('click', e =&gt; {
-      const a = e.target.closest('.js-pg');
+    pageNav.addEventListener('click', e =&gt; {
+      const a = e.target.closest('.js-feed-page');
       if (!a) return;
       e.preventDefault();
       go(+a.dataset.page);
     });
-    grid.addEventListener('click', e =&gt; {
+    cards.addEventListener('click', e =&gt; {
       if (e.target.closest('.js-feed-retry')) loadPage(current);
     });
     addEventListener('popstate', e =&gt; { loadPage(e.state?.page || 1); scrollTo(0, 0); });
@@ -1006,15 +1010,15 @@
     const pick = list =&gt; list[Math.floor(Math.random() * list.length)];
     const shown = new Set([location.pathname]);
 
-    document.querySelectorAll('.js-popular-item').forEach(li =&gt; {
+    document.querySelectorAll('.js-side-popular').forEach(li =&gt; {
       if (shown.has(pathOf(li.querySelector('a')?.href || ''))) li.remove();
     });
-    const popular = document.querySelector('.js-popular-item a');
+    const popular = document.querySelector('.js-side-popular a');
     if (popular) shown.add(pathOf(popular.href));
 
-    const labelSlot = document.querySelector('.js-label-post');
-    const blogSlot = document.querySelector('.js-random-post');
-    if (!labelSlot &amp;&amp; !blogSlot) return;
+    const labelSlot = document.querySelector('.js-side-label');
+    const randomSlot = document.querySelector('.js-side-random');
+    if (!labelSlot &amp;&amp; !randomSlot) return;
     const all = [...document.querySelectorAll('.js-post-labels a')].map(a =&gt; a.textContent.trim()).filter(Boolean);
     const first = pick(all);
     const labels = all.length ? [first, ...all.filter(l =&gt; l !== first)] : [];
@@ -1034,7 +1038,7 @@
       target.innerHTML = `&lt;a class='side-post' data-suisou-item='media' href='${esc(p.link)}'&gt;${p.thumb ? `&lt;img alt='' class='side-post-image' data-suisou-item='media-figure square large' src='${esc(p.thumb)}'/&gt;` : ''}&lt;span data-suisou-item='media-content'&gt;&lt;span data-suisou-text='clamp-2'&gt;${esc(p.title)}&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;`;
     };
 
-    const blogPosts = blogSlot ? feed('') : null;
+    const recentPosts = randomSlot ? feed('') : null;
     (async () =&gt; {
       if (labelSlot) {
         for (const label of labels) {
@@ -1042,9 +1046,9 @@
           if (posts.length) { render(pick(posts), labelSlot); break; }
         }
       }
-      if (blogSlot) {
-        const posts = fresh(await blogPosts);
-        if (posts.length) render(pick(posts), blogSlot);
+      if (randomSlot) {
+        const posts = fresh(await recentPosts);
+        if (posts.length) render(pick(posts), randomSlot);
       }
     })();
   })();

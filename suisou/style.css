@@ -49,7 +49,7 @@ body {
   flex-direction: column;
   min-height: 0;
 }
-.side-toc > .js-toc {
+.side-toc > ul {
   min-height: 0;
   overflow-y: auto;
 }
@@ -74,7 +74,7 @@ body {
   list-style: none;
 }
 .side-posts > li:empty,
-.side-posts > .js-popular-item:nth-child(n + 2) { display: none; }
+.side-posts > .side-posts-popular:nth-child(n + 2) { display: none; }
 
 @media (width >= 1024px) {
   .site-body { grid-template-columns: minmax(0, 1fr) var(--pickker-side); }

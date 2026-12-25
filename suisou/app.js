@@ -48,7 +48,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
+    for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
       try { step(); } catch (e) { console.error(e); }
     }
   });
@@ -297,13 +297,17 @@
     addEventListener('hashchange', update);
   }
 
+  function markCarousel() {
+    $$('.js-post-body figure.carousel').forEach(f => f.setAttribute('data-suisou-layout', 'carousel'));
+  }
+
   function markZoomable() {
     if (modal) $$('.js-post-body img').forEach(img => { if (zoomable(img)) img.tabIndex = 0; });
   }
 
   function loadLinkCards() {
     const KEY = 'card:', TTL = 7 * 864e5, RETRY = 864e5, LIMIT = 512e3, WAIT = 8000;
-    const cache = {
+    const cardCache = {
       get(u) {
         try {
           const o = JSON.parse(localStorage.getItem(KEY + u) || 'null');
@@ -386,7 +390,7 @@
       if (u.hostname === 'github.com') return fromGitHub(u);
       return fromPage(u.href);
     };
-    const cardHTML = (u, d) => `<div class='link-card' data-suisou-item=''>
+    const linkCardHTML = (u, d) => `<div class='link-card' data-suisou-item=''>
         <a data-suisou-item='media' href='${esc(u.href)}' target='_blank' rel='noopener noreferrer'>
           <span data-suisou-item='media-content'>
             <header><span data-suisou-text='clamp-2'>${esc(d.title)}</span>${d.host ? `<span>${esc(d.host)}</span>` : ''}</header>
@@ -401,7 +405,7 @@
       const name = text && !sameHost(text, u) ? text : '';
       const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
       const tpl = document.createElement('template');
-      tpl.innerHTML = cardHTML(u, {
+      tpl.innerHTML = linkCardHTML(u, {
         title: d.title || name || u.hostname,
         host: d.title || name ? u.hostname : '',
         description: d.title ? d.description : '',
@@ -411,10 +415,10 @@
       p.replaceWith(tpl.content.firstElementChild);
     };
     const fetchCard = (u, a, p) => {
-      const c = cache.get(u.href);
+      const c = cardCache.get(u.href);
       if (c) return insert(u, a, p, c);
       lookup(u).catch(() => ({})).then(d => {
-        cache.set(u.href, d);
+        cardCache.set(u.href, d);
         insert(u, a, p, d);
       });
     };

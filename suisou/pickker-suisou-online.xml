@@ -24,7 +24,7 @@
     <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
     <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   </b:if>
-  <link href='https://pickker.shiro-ka.workers.dev/ccd613a1e4/style.css' rel='stylesheet'/>
+  <link href='https://pickker.shiro-ka.workers.dev/ed5c07605a/style.css' rel='stylesheet'/>
 &lt;/head&gt;&lt;!--</head>--&gt;
 <body data-suisou-body=''>
   <header class='site-header'>
@@ -73,8 +73,8 @@
               </article>
             <b:elseif cond='data:view.isMultipleItems'/>
               <header class='feed-heading js-feed-heading' data-suisou-text='typeset' data-suisou-tray=''/>
-              <div class='feed-cards js-feed-index'/>
-              <nav aria-label='ページ' class='feed-pages js-feed-pagination'/>
+              <div class='feed-cards js-feed-cards'/>
+              <nav aria-label='ページ' class='feed-pages js-feed-pages'/>
               <noscript>
                 <div class='feed-noscript' data-suisou-text='typeset' data-suisou-tray=''>
                   <ul>
@@ -139,14 +139,14 @@
             <b:widget-setting name='timeRange'>LAST_MONTH</b:widget-setting>
           </b:widget-settings>
           <b:includable id='main'>
-            <section aria-label='関連記事' class='side-popular' data-suisou-tray=''>
+            <section class='side-popular' data-suisou-tray='' expr:aria-label='data:view.isPost ? &quot;関連記事&quot; : &quot;人気の記事&quot;'>
               <ul class='side-posts'>
                 <b:if cond='data:view.isPost'>
                   <b:loop values='data:posts' var='post'>
-                    <li class='js-popular-item'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
+                    <li class='side-posts-popular js-side-popular'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                   </b:loop>
-                  <li class='js-label-post'/>
-                  <li class='js-random-post'/>
+                  <li class='js-side-label'/>
+                  <li class='js-side-random'/>
                 <b:else/>
                   <b:loop values='data:posts' var='post'>
                     <li><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
@@ -157,7 +157,7 @@
           </b:includable>
         </b:widget>
       </b:section>
-      <nav aria-label='ラベルと目次' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
+      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc js-side-toc' data-suisou-tray=''>
             <h2 class='side-heading' data-suisou-text='fs-14 fw-700'>目次</h2>
@@ -194,14 +194,14 @@
   </footer>
   <dialog aria-label='画像の拡大' class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
 
-  <script src='https://pickker.shiro-ka.workers.dev/ccd613a1e4/app.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/ed5c07605a/app.js'></script>
 
   <b:if cond='data:view.isMultipleItems'>
-  <script src='https://pickker.shiro-ka.workers.dev/ccd613a1e4/feed.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/ed5c07605a/feed.js'></script>
   </b:if>
 
   <b:if cond='data:view.isPost'>
-  <script src='https://pickker.shiro-ka.workers.dev/ccd613a1e4/related.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/ed5c07605a/related.js'></script>
   </b:if>
 </body>
 </html>

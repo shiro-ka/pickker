@@ -5,15 +5,15 @@
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const shown = new Set([location.pathname]);
 
-  document.querySelectorAll('.js-popular-item').forEach(li => {
+  document.querySelectorAll('.js-side-popular').forEach(li => {
     if (shown.has(pathOf(li.querySelector('a')?.href || ''))) li.remove();
   });
-  const popular = document.querySelector('.js-popular-item a');
+  const popular = document.querySelector('.js-side-popular a');
   if (popular) shown.add(pathOf(popular.href));
 
-  const labelSlot = document.querySelector('.js-label-post');
-  const blogSlot = document.querySelector('.js-random-post');
-  if (!labelSlot && !blogSlot) return;
+  const labelSlot = document.querySelector('.js-side-label');
+  const randomSlot = document.querySelector('.js-side-random');
+  if (!labelSlot && !randomSlot) return;
   const all = [...document.querySelectorAll('.js-post-labels a')].map(a => a.textContent.trim()).filter(Boolean);
   const first = pick(all);
   const labels = all.length ? [first, ...all.filter(l => l !== first)] : [];
@@ -33,7 +33,7 @@
     target.innerHTML = `<a class='side-post' data-suisou-item='media' href='${esc(p.link)}'>${p.thumb ? `<img alt='' class='side-post-image' data-suisou-item='media-figure square large' src='${esc(p.thumb)}'/>` : ''}<span data-suisou-item='media-content'><span data-suisou-text='clamp-2'>${esc(p.title)}</span></span></a>`;
   };
 
-  const blogPosts = blogSlot ? feed('') : null;
+  const recentPosts = randomSlot ? feed('') : null;
   (async () => {
     if (labelSlot) {
       for (const label of labels) {
@@ -41,9 +41,9 @@
         if (posts.length) { render(pick(posts), labelSlot); break; }
       }
     }
-    if (blogSlot) {
-      const posts = fresh(await blogPosts);
-      if (posts.length) render(pick(posts), blogSlot);
+    if (randomSlot) {
+      const posts = fresh(await recentPosts);
+      if (posts.length) render(pick(posts), randomSlot);
     }
   })();
 })();

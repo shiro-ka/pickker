@@ -38,7 +38,7 @@ function run(dir, url, feed = FEED, fetchImpl = null) {
     return n;
   };
   const nodes = {
-    '.js-feed-index': el(), '.js-feed-pagination': el(), '.js-feed-heading': el(),
+    '.js-feed-cards': el(), '.js-feed-pages': el(), '.js-feed-heading': el(),
   };
   const sandbox = {
     document: {
@@ -60,9 +60,9 @@ function run(dir, url, feed = FEED, fetchImpl = null) {
     nodes, requested, wait,
     feed: decodeURIComponent(requested.find(f => f.includes('start-index')) || ''),
     heading: nodes['.js-feed-heading'].kids.map(k => k.textContent).join(' / '),
-    pages: [...nodes['.js-feed-pagination'].innerHTML.matchAll(/href='([^']*)'/g)].map(m => unescape(m[1])),
-    pagHTML: nodes['.js-feed-pagination'].innerHTML,
-    grid: nodes['.js-feed-index'].innerHTML,
+    pages: [...nodes['.js-feed-pages'].innerHTML.matchAll(/href='([^']*)'/g)].map(m => unescape(m[1])),
+    pagesHTML: nodes['.js-feed-pages'].innerHTML,
+    cards: nodes['.js-feed-cards'].innerHTML,
   }), 10));
 }
 
@@ -108,16 +108,16 @@ for (const dir of ['src', 'suisou']) {
   const quote = await run(dir, "https://example.com/search/x'a='1'", { feed: { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], category: [{ term: "Tom's" }] }] } });
   check(`${dir} パスの ' がページ送りの属性から出ない`, quote.pages.length > 0 && quote.pages.every(h => h.startsWith("/search/x'a='1'")), true);
   const home = await run(dir, 'https://example.com/');
-  check(`${dir} カードの日付は記事の日付のまま`, home.grid.includes('>2026/4/1</time>'), true);
+  check(`${dir} カードの日付は記事の日付のまま`, home.cards.includes('>2026/4/1</time>'), true);
   const negative = await run(dir, 'https://example.com/?page=-1');
   check(`${dir} ?page=-1 は1ページ目`, negative.feed, `${BASE}?${Q}1`);
 
   let calls = 0;
   const flaky = await run(dir, 'https://example.com/', FEED, () => ++calls === 1 ? Promise.resolve({ ok: false, status: 500 }) : Promise.resolve({ ok: true, json: () => Promise.resolve(FEED) }));
-  check(`${dir} 失敗のときは読み込めなかったと出す`, flaky.nodes['.js-feed-index'].innerHTML.includes('js-feed-retry'), true);
-  flaky.nodes['.js-feed-index'].ls.click({ target: { closest: s => s === '.js-feed-retry' ? {} : null } });
+  check(`${dir} 失敗のときは読み込めなかったと出す`, flaky.nodes['.js-feed-cards'].innerHTML.includes('js-feed-retry'), true);
+  flaky.nodes['.js-feed-cards'].ls.click({ target: { closest: s => s === '.js-feed-retry' ? {} : null } });
   await flaky.wait();
-  check(`${dir} もう一度で取り直す`, flaky.requested.length >= 2 && flaky.nodes['.js-feed-index'].innerHTML.includes('テスト記事'), true);
+  check(`${dir} もう一度で取り直す`, flaky.requested.length >= 2 && flaky.nodes['.js-feed-cards'].innerHTML.includes('テスト記事'), true);
 
   const byStart = f => { const i = +new URL(f).searchParams.get('start-index'); return { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], title: { $t: `start ${i}` } }] }; };
   const slow = await run(dir, 'https://example.com/', FEED, f => {
@@ -126,11 +126,11 @@ for (const dir of ['src', 'suisou']) {
     return new Promise(r => setTimeout(() => r({ ok: true, json: () => Promise.resolve({ feed: { ...byStart(f), 'openSearch$totalResults': { $t: '300' } } }) }), ms));
   });
   await slow.wait();
-  const click = n => slow.nodes['.js-feed-pagination'].ls.click({ preventDefault() {}, target: { closest: s => s === '.js-pg' ? { dataset: { page: String(n) } } : null } });
+  const click = n => slow.nodes['.js-feed-pages'].ls.click({ preventDefault() {}, target: { closest: s => s === '.js-feed-page' ? { dataset: { page: String(n) } } : null } });
   click(10); click(2);
   await slow.wait(120);
-  check(`${dir} 遅い10ページ目が、あとで押した2ページ目を上書きしない`, slow.nodes['.js-feed-index'].innerHTML.includes('start 13'), true);
-  check(`${dir} ラベルの ' がリンクで切れない`, /href='https:\/\/example\.com\/search\/label\/Tom&#39;s'/.test(quote.grid), true);
+  check(`${dir} 遅い10ページ目が、あとで押した2ページ目を上書きしない`, slow.nodes['.js-feed-cards'].innerHTML.includes('start 13'), true);
+  check(`${dir} ラベルの ' がリンクで切れない`, /href='https:\/\/example\.com\/search\/label\/Tom&#39;s'/.test(quote.cards), true);
 }
 
 if (failed) {

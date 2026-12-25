@@ -76,8 +76,8 @@
               </article>
             <b:elseif cond='data:view.isMultipleItems'/>
               <header class='feed-heading typeset panel js-feed-heading'/>
-              <div class='feed-cards js-feed-index'/>
-              <nav aria-label='ページ' class='feed-pages js-feed-pagination'/>
+              <div class='feed-cards js-feed-cards'/>
+              <nav aria-label='ページ' class='feed-pages js-feed-pages'/>
               <noscript>
                 <div class='feed-noscript typeset panel'>
                   <ul>
@@ -142,14 +142,14 @@
             <b:widget-setting name='timeRange'>LAST_MONTH</b:widget-setting>
           </b:widget-settings>
           <b:includable id='main'>
-            <section aria-label='関連記事' class='side-popular panel'>
+            <section class='side-popular panel' expr:aria-label='data:view.isPost ? &quot;関連記事&quot; : &quot;人気の記事&quot;'>
               <ul class='side-posts'>
                 <b:if cond='data:view.isPost'>
                   <b:loop values='data:posts' var='post'>
-                    <li class='js-popular-item'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
+                    <li class='side-posts-popular js-side-popular'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                   </b:loop>
-                  <li class='js-label-post'/>
-                  <li class='js-random-post'/>
+                  <li class='js-side-label'/>
+                  <li class='js-side-random'/>
                 <b:else/>
                   <b:loop values='data:posts' var='post'>
                     <li><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
@@ -160,7 +160,7 @@
           </b:includable>
         </b:widget>
       </b:section>
-      <nav aria-label='ラベルと目次' class='side-nav drawer dock js-side-nav' id='side-nav' popover=''>
+      <nav aria-label='サイドメニュー' class='side-nav drawer dock js-side-nav' id='side-nav' popover=''>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc panel js-side-toc'>
             <h2 class='side-heading'>目次</h2>
