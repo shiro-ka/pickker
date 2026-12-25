@@ -1372,22 +1372,33 @@
           return `&lt;figure&gt;&lt;figcaption&gt;${md.utils.escapeHtml(m[2])}&lt;/figcaption&gt;${defaultFence(tokens, idx, options, env, self)}&lt;/figure&gt;\n`;
         };
       }
-      const html = md.render(src);
-      return window.twemoji ? window.twemoji.parse(html, { base: 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/' }) : html;
+      return md.render(src);
     }
 
     function renderMarkdown() {
       const el = $('.js-post-body');
       if (!el || !window.markdownit) return;
       const decode = s =&gt; { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
-      let src = normalizeBloggerImages(decode(el.innerHTML.replace(/&lt;p[^&gt;]*&gt;\s*/gi, '').replace(/\s*&lt;\/p&gt;/gi, '\n\n')));
+      let src = normalizeBloggerImages(decode(el.innerHTML.replace(/&lt;p(?=[\s&gt;])[^&gt;]*&gt;\s*/gi, '').replace(/\s*&lt;\/p&gt;/gi, '\n\n')));
+      const fences = [];
+      let pos = 0, fence = null, start = 0;
+      for (const line of src.split('\n')) {
+        const f = line.match(/^ {0,3}(`{3,}|~{3,})/);
+        if (fence) {
+          if (f &amp;&amp; f[1][0] === fence[0] &amp;&amp; f[1].length &gt;= fence.length &amp;&amp; !line.trim().slice(f[1].length).trim()) { fences.push([start, pos]); fence = null; }
+        } else if (f) { fence = f[1]; start = pos; }
+        pos += line.length + 1;
+      }
+      if (fence) fences.push([start, src.length]);
       let inFigure = 0, from = 0;
       src = src.replace(/\n{3,}/g, (m, at) =&gt; {
+        if (fences.some(([a, b]) =&gt; at &gt; a &amp;&amp; at &lt; b)) return m;
         for (const t of src.slice(from, at).matchAll(/&lt;(\/?)figure\b/gi)) inFigure += t[1] ? -1 : 1;
         from = at;
         return inFigure &gt; 0 ? '\n\n' : '\n\n' + '&lt;br&gt;\n\n'.repeat(m.length - 2);
       });
       el.innerHTML = markdownToHTML(src);
+      if (window.twemoji) window.twemoji.parse(el, { base: 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/' });
     }
 
     function buildTOC() {

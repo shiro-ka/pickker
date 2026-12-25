@@ -191,22 +191,33 @@
         return `<figure><figcaption>${md.utils.escapeHtml(m[2])}</figcaption>${defaultFence(tokens, idx, options, env, self)}</figure>\n`;
       };
     }
-    const html = md.render(src);
-    return window.twemoji ? window.twemoji.parse(html, { base: 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/' }) : html;
+    return md.render(src);
   }
 
   function renderMarkdown() {
     const el = $('.js-post-body');
     if (!el || !window.markdownit) return;
     const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
-    let src = normalizeBloggerImages(decode(el.innerHTML.replace(/<p[^>]*>\s*/gi, '').replace(/\s*<\/p>/gi, '\n\n')));
+    let src = normalizeBloggerImages(decode(el.innerHTML.replace(/<p(?=[\s>])[^>]*>\s*/gi, '').replace(/\s*<\/p>/gi, '\n\n')));
+    const fences = [];
+    let pos = 0, fence = null, start = 0;
+    for (const line of src.split('\n')) {
+      const f = line.match(/^ {0,3}(`{3,}|~{3,})/);
+      if (fence) {
+        if (f && f[1][0] === fence[0] && f[1].length >= fence.length && !line.trim().slice(f[1].length).trim()) { fences.push([start, pos]); fence = null; }
+      } else if (f) { fence = f[1]; start = pos; }
+      pos += line.length + 1;
+    }
+    if (fence) fences.push([start, src.length]);
     let inFigure = 0, from = 0;
     src = src.replace(/\n{3,}/g, (m, at) => {
+      if (fences.some(([a, b]) => at > a && at < b)) return m;
       for (const t of src.slice(from, at).matchAll(/<(\/?)figure\b/gi)) inFigure += t[1] ? -1 : 1;
       from = at;
       return inFigure > 0 ? '\n\n' : '\n\n' + '<br>\n\n'.repeat(m.length - 2);
     });
     el.innerHTML = markdownToHTML(src);
+    if (window.twemoji) window.twemoji.parse(el, { base: 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/' });
   }
 
   function buildTOC() {
