@@ -32,8 +32,28 @@ const indented = (s, indent) => esc(s.replace(/\n+$/, '')).split('\n').map(l => 
 const MARKER = /^([ \t]*)@@(STYLE|SCRIPT):([\w./-]+)@@[ \t]*$/gm;
 const assetsOf = dir => [...read(dir, 'theme.xml').matchAll(MARKER)].map(m => m[3]);
 
-const VERSION = createHash('sha256').update(assetsOf('suisou/').map(name => name + '\0' + readAsset('suisou/', name)).join('\0')).digest('hex').slice(0, 10);
+const versionOf = files => createHash('sha256').update(files.map(([name, s]) => name + '\0' + s).join('\0')).digest('hex').slice(0, 10);
+const VERSION = versionOf(assetsOf('suisou/').map(name => [name, readAsset('suisou/', name)]));
 const VERSION_DIR = /^[0-9a-f]{10}$/;
+const VERSION_URL = /workers\.dev\/([0-9a-f]{10})\//;
+const LEGACY_ROOT = 'ccd613a1e4';
+
+const git = (...a) => execFileSync('git', ['-C', at(''), ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+const shippedVersions = () => {
+  const found = new Map();
+  for (const c of git('rev-list', 'HEAD', '--', 'suisou/').split('\n').filter(Boolean)) {
+    let online;
+    try { online = git('show', `${c}:suisou/pickker-suisou-online.xml`); } catch { continue; }
+    const v = online.match(VERSION_URL)?.[1];
+    if (!v) continue;
+    if (found.has(v)) continue;
+    const names = [...git('show', `${c}:suisou/theme.xml`).matchAll(MARKER)].map(m => m[3]);
+    const files = names.map(name => [name, git('show', `${c}:suisou/${name}`)]);
+    if (versionOf(files) !== v) throw new Error(`${c.slice(0, 7)} の online の XML は ${v} を読むが、そのコミットの suisou から組むと ${versionOf(files)} になる`);
+    found.set(v, files);
+  }
+  return found;
+};
 
 const render = {
   inline: {
@@ -89,12 +109,14 @@ if (CHECK) {
     mkdirSync(tmpDist);
     const dist = at('suisou/dist');
     if (existsSync(dist)) for (const d of readdirSync(dist)) if (VERSION_DIR.test(d)) cpSync(dist + '/' + d, tmpDist + '/' + d, { recursive: true });
-    mkdirSync(tmpDist + '/' + VERSION, { recursive: true });
-    for (const name of assetsOf('suisou/')) {
-      writeFileSync(tmpDist + '/' + VERSION + '/' + name, readAsset('suisou/', name));
-      if (existsSync(dist + '/' + name)) cpSync(dist + '/' + name, tmpDist + '/' + name);
-      else writeFileSync(tmpDist + '/' + name, readAsset('suisou/', name));
+    const shipped = shippedVersions();
+    if (!shipped.has(LEGACY_ROOT)) throw new Error(`直下に置く ${LEGACY_ROOT} が履歴に無い`);
+    shipped.set(VERSION, assetsOf('suisou/').map(name => [name, readAsset('suisou/', name)]));
+    for (const [v, files] of shipped) {
+      mkdirSync(tmpDist + '/' + v, { recursive: true });
+      for (const [name, s] of files) writeFileSync(tmpDist + '/' + v + '/' + name, s);
     }
+    for (const [name, s] of shipped.get(LEGACY_ROOT)) writeFileSync(tmpDist + '/' + name, s);
   } catch (e) {
     for (const file of Object.keys(outputs)) rmSync(tmp(file), { force: true });
     rmSync(tmpDist, { recursive: true, force: true });
