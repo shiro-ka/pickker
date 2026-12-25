@@ -59,16 +59,16 @@
   };
   setHeading(null);
 
-  const cardHTML = p => {
+  const cardHTML = (p, i) => {
     const url = p.link.find(l => l.rel === 'alternate').href;
-    const thumb = (p.media$thumbnail?.url || '').replace(/\/s\d+[^/]*\//, '/s0/').replace(/=s\d+\S*$/, '=s0');
+    const thumb = (p.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
     const [y, m, d] = p.published.$t.slice(0, 10).split('-');
     const date = `${+y}/${+m}/${+d}`;
     const labels = (p.category || []).map(c => `<a data-suisou-item='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card' data-suisou-tray='link' data-suisou-layout='stack gap-1'>
-      ${thumb ? `<img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='lazy' alt=''/>` : ''}
-      <time data-suisou-text='fs-12'>${date}</time>
-      <h2 data-suisou-text='fs-16 fw-500'><a href='${esc(url)}' data-suisou-tray='stretch'>${esc(p.title.$t)}</a></h2>
+      ${thumb ? `<img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt=''/>` : ''}
+      <time data-suisou-text='fs-12' datetime='${esc(p.published.$t)}'>${date}</time>
+      <h2 data-suisou-text='fs-16 fw-500'><a href='${esc(url)}' data-suisou-tray='stretch'>${esc(p.title.$t || 'タイトルなし')}</a></h2>
       ${labels ? `<p class='feed-card-labels'>${labels}</p>` : ''}
     </article>`;
   };

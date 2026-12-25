@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html b:css='false' b:js='false' b:responsive='true' b:version='3' expr:data-page='data:blog.pageType' expr:data-home='data:blog.homepageUrl' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<html b:css='false' data-markdown='on' expr:lang='data:blog.locale' b:js='false' b:responsive='true' b:version='3' expr:data-home='data:blog.homepageUrl' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
 <head>
   <b:include data='blog' name='all-head-content'/>
   <meta content='width=device-width, initial-scale=1' name='viewport'/>
@@ -16,13 +16,15 @@
   &lt;style&gt;&lt;!--/*<b:skin><![CDATA[*/]]></b:skin>
   <link href='https://fonts.googleapis.com' rel='preconnect'/>
   <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
-  <link href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&amp;display=swap' rel='stylesheet'/>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-UMsiOjbmGv1ol2vjUtOTDPN71jmOgxg9XMx1COgalJlvYvOoWBCdSHphcif+1FuY' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-Hlgz7R2Lk01L9TD3h52pc/FbF9dJ6vsMPQS5LX0wQVbWFrlwL/rgbylThVQ7lKO1' src='https://cdn.jsdelivr.net/npm/markdown-it@15.2.1/dist/browser/markdown-it.umd.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-VrYx4oau9lxBAdghWXflq9BJKorwT1XR9RlFjuWn/zezZu6V2+NB/zkLG4UlXK61' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3.1.0/dist/markdown-it-emoji.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-Pr6F8RaoTXNEMk4BeXhXXi/4PFBdVD/Xnwky8YoNcjJtNN0zWCEemWROOYp6rOZY' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4.0.0/dist/markdown-it-deflist.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
+  <link href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&amp;display=swap' rel='stylesheet'/>
+  <b:if cond='data:view.isSingleItem'>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-UMsiOjbmGv1ol2vjUtOTDPN71jmOgxg9XMx1COgalJlvYvOoWBCdSHphcif+1FuY' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-Hlgz7R2Lk01L9TD3h52pc/FbF9dJ6vsMPQS5LX0wQVbWFrlwL/rgbylThVQ7lKO1' src='https://cdn.jsdelivr.net/npm/markdown-it@15.2.1/dist/browser/markdown-it.umd.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-VrYx4oau9lxBAdghWXflq9BJKorwT1XR9RlFjuWn/zezZu6V2+NB/zkLG4UlXK61' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3.1.0/dist/markdown-it-emoji.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-Pr6F8RaoTXNEMk4BeXhXXi/4PFBdVD/Xnwky8YoNcjJtNN0zWCEemWROOYp6rOZY' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4.0.0/dist/markdown-it-deflist.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
+  </b:if>
   <script>(function(){var v;try{v=localStorage.theme}catch(e){}document.documentElement.dataset.theme=(v==='light'||v==='dark')?v:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
   <style>
     @layer base {
@@ -832,6 +834,7 @@
       overflow-y: auto;
     }
     .side-toc + .side-labels { margin-block-start: var(--space-3); }
+    .side-popular:not(:has(a)), .side-labels:not(:has(a)) { display: none; }
     .side-label-list,
     .post-labels,
     .feed-card-labels {
@@ -940,6 +943,7 @@
       width: 1rem;
       height: 1rem;
       margin: 0;
+      border-radius: 0;
     }
     .link-card-image {
       width: 7.5rem;
@@ -1016,8 +1020,8 @@
       max-height: 95dvh;
     }
     .image-modal img {
-      max-width: calc(95vw - var(--space-2) * 2);
-      max-height: calc(95dvh - var(--space-2) * 2);
+      max-width: calc(95vw - var(--space-2) * 2 - 2px);
+      max-height: calc(95dvh - var(--space-2) * 2 - 2px);
       object-fit: contain;
     }
   </style>
@@ -1052,7 +1056,7 @@
             <b:widget-setting name='showDateHeader'>false</b:widget-setting>
             <b:widget-setting name='showShareButtons'>false</b:widget-setting>
             <b:widget-setting name='showCommentLink'>false</b:widget-setting>
-            <b:widget-setting name='showAuthor'>true</b:widget-setting>
+            <b:widget-setting name='showAuthor'>false</b:widget-setting>
             <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
             <b:widget-setting name='showLabels'>true</b:widget-setting>
             <b:widget-setting name='showLocation'>false</b:widget-setting>
@@ -1076,7 +1080,7 @@
               <b:loop values='data:posts' var='post'>
                 <article class='post panel typeset'>
                   <b:if cond='data:view.isPost'>
-                    <p><small><time><data:post.date/></time></small></p>
+                    <p><small><time expr:datetime='data:post.date.iso8601'><data:post.date/></time></small></p>
                   </b:if>
                   <h1><data:post.title/></h1>
                   <b:if cond='data:view.isPost'>
@@ -1130,13 +1134,13 @@
               <ul class='side-posts'>
                 <b:if cond='data:view.isPost'>
                   <b:loop values='data:posts' var='post'>
-                    <li class='js-popular-item'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><data:post.title/></span></span></a></li>
+                    <li class='js-popular-item'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                   </b:loop>
                   <li class='js-label-post'/>
                   <li class='js-random-post'/>
                 <b:else/>
                   <b:loop values='data:posts' var='post'>
-                    <li><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><data:post.title/></span></span></a></li>
+                    <li><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                   </b:loop>
                 </b:if>
               </ul>
@@ -1178,7 +1182,7 @@
   <footer class='site-footer'>
     <a href='https://github.com/shiro-ka/pickker'>pickker</a>
   </footer>
-  <dialog class='image-modal panel js-image-modal'><img alt=''/></dialog>
+  <dialog aria-label='画像の拡大' class='image-modal panel js-image-modal'><img alt=''/></dialog>
 
   <script>
   //&lt;![CDATA[
@@ -1230,7 +1234,9 @@
       document.addEventListener('click', e =&gt; {
         const t = e.target;
         if (t.tagName === 'IMG' &amp;&amp; !t.classList.contains('emoji') &amp;&amp; t.closest('.js-post-body') &amp;&amp; !t.closest('a')) {
-          modal.querySelector('img').src = bigImage(t.src);
+          const img = modal.querySelector('img');
+          img.src = bigImage(t.src);
+          img.alt = t.alt;
           modal.showModal();
         }
       });
@@ -1298,17 +1304,19 @@
       };
     };
 
+    const LT = '\uE000';
     let md;
     function markdownToHTML(src) {
       if (!md) {
         md = window.markdownit({
-          html: true, breaks: true, linkify: true, typographer: true, langPrefix: 'hljs language-',
+          html: true, breaks: true, linkify: true, langPrefix: 'hljs language-',
           highlight: (code, lang) =&gt; {
             if (!window.hljs) return '';
+            code = code.replaceAll(LT, '&lt;');
             if (lang &amp;&amp; window.hljs.getLanguage(lang)) return window.hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
             return lang ? '' : window.hljs.highlightAuto(code).value;
           },
-        }).use(cjkEmphasis);
+        }).use(cjkEmphasis).disable('code');
         if (window.markdownitEmoji) md.use(window.markdownitEmoji);
         if (window.markdownitDeflist) md.use(window.markdownitDeflist);
         if (window.markdownitContainer) {
@@ -1388,14 +1396,21 @@
           return `&lt;figure&gt;&lt;figcaption&gt;${md.utils.escapeHtml(m[2])}&lt;/figcaption&gt;${defaultFence(tokens, idx, options, env, self)}&lt;/figure&gt;\n`;
         };
       }
-      return md.render(src);
+      return md.render(src).replaceAll(LT, '&amp;lt;');
     }
 
     function renderMarkdown() {
       const el = $('.js-post-body');
-      if (!el || !window.markdownit) return;
-      const decode = s =&gt; { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
-      let src = normalizeBloggerImages(decode(el.innerHTML.replace(/&lt;p(?=[\s&gt;])[^&gt;]*&gt;\s*/gi, '').replace(/\s*&lt;\/p&gt;/gi, '\n\n')));
+      if (!el || !window.markdownit || document.documentElement.dataset.markdown === 'off') return;
+      const decode = s =&gt; { const t = document.createElement('textarea'); t.innerHTML = s; return t.value.replaceAll('&lt;', LT); };
+      const html = el.innerHTML.replace(/&lt;p(?=[\s&gt;])[^&gt;]*&gt;\s*/gi, '').replace(/\s*&lt;\/p&gt;/gi, '\n\n');
+      const TAG = /&lt;!--[\s\S]*?--&gt;|&lt;\/?[a-zA-Z][^\s\/&gt;]*(?:\s+[^\s"'&gt;\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=&lt;&gt;`]+))?)*\s*\/?&gt;/g;
+      let text = '', last = 0;
+      for (const m of html.matchAll(TAG)) {
+        text += decode(html.slice(last, m.index)) + m[0];
+        last = m.index + m[0].length;
+      }
+      let src = normalizeBloggerImages(text + decode(html.slice(last)));
       const fences = [];
       let pos = 0, fence = null, start = 0;
       for (const line of src.split('\n')) {
@@ -1464,7 +1479,7 @@
         if (target &amp;&amp; top &gt; LINE &amp;&amp; top &lt; innerHeight &amp;&amp; innerHeight + scrollY &gt;= document.documentElement.scrollHeight - 1) current = target;
         links.forEach(a =&gt; {
           const on = !!current &amp;&amp; a.getAttribute('href') === '#' + current.id;
-          a.toggleAttribute('aria-current', on);
+          if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
           if (on &amp;&amp; lastActive !== a) {
             lastActive = a;
             const offset = a.getBoundingClientRect().top - toc.getBoundingClientRect().top - toc.clientHeight / 2;
@@ -1490,11 +1505,11 @@
         },
         set(u, data) {
           const v = JSON.stringify({ ts: Date.now(), data });
-          try { localStorage.setItem(KEY + u, v); }
-          catch {
+          try { localStorage.setItem(KEY + u, v); return; } catch {}
+          try {
             Object.keys(localStorage).forEach(k =&gt; k.startsWith(KEY) &amp;&amp; localStorage.removeItem(k));
-            try { localStorage.setItem(KEY + u, v); } catch {}
-          }
+            localStorage.setItem(KEY + u, v);
+          } catch {}
         }
       };
       const cardHTML = (href, d) =&gt; {
@@ -1610,16 +1625,16 @@
     };
     setHeading(null);
 
-    const cardHTML = p =&gt; {
+    const cardHTML = (p, i) =&gt; {
       const url = p.link.find(l =&gt; l.rel === 'alternate').href;
-      const thumb = (p.media$thumbnail?.url || '').replace(/\/s\d+[^/]*\//, '/s0/').replace(/=s\d+\S*$/, '=s0');
+      const thumb = (p.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
       const [y, m, d] = p.published.$t.slice(0, 10).split('-');
       const date = `${+y}/${+m}/${+d}`;
       const labels = (p.category || []).map(c =&gt; `&lt;a class='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'&gt;${esc(c.term)}&lt;/a&gt;`).join('');
       return `&lt;article class='feed-card panel panel-link'&gt;
-        ${thumb ? `&lt;img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='lazy' alt=''/&gt;` : ''}
-        &lt;time class='feed-card-date'&gt;${date}&lt;/time&gt;
-        &lt;h2 class='feed-card-title'&gt;&lt;a class='panel-stretch' href='${esc(url)}'&gt;${esc(p.title.$t)}&lt;/a&gt;&lt;/h2&gt;
+        ${thumb ? `&lt;img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i &lt; 4 ? 'eager' : 'lazy'}' alt=''/&gt;` : ''}
+        &lt;time class='feed-card-date' datetime='${esc(p.published.$t)}'&gt;${date}&lt;/time&gt;
+        &lt;h2 class='feed-card-title'&gt;&lt;a class='panel-stretch' href='${esc(url)}'&gt;${esc(p.title.$t || '\u30bf\u30a4\u30c8\u30eb\u306a\u3057')}&lt;/a&gt;&lt;/h2&gt;
         ${labels ? `&lt;p class='feed-card-labels'&gt;${labels}&lt;/p&gt;` : ''}
       &lt;/article&gt;`;
     };
@@ -1723,7 +1738,7 @@
       .then(data =&gt; (data.feed?.entry || [])
         .map(p =&gt; {
           const link = p.link.find(l =&gt; l.rel === 'alternate')?.href;
-          return link ? { link, title: p.title.$t, thumb: p.media$thumbnail?.url || '' } : null;
+          return link ? { link, title: p.title.$t || '\u30bf\u30a4\u30c8\u30eb\u306a\u3057', thumb: p.media$thumbnail?.url || '' } : null;
         })
         .filter(Boolean))
       .catch(() =&gt; []);

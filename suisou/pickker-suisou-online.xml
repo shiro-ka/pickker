@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html b:css='false' b:js='false' b:responsive='true' b:version='3' data-suisou-theme='trench jelly' expr:data-page='data:blog.pageType' expr:data-home='data:blog.homepageUrl' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<html b:css='false' data-markdown='on' expr:lang='data:blog.locale' b:js='false' b:responsive='true' b:version='3' data-suisou-theme='trench jelly' expr:data-home='data:blog.homepageUrl' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
 <head>
   <b:include data='blog' name='all-head-content'/>
   <meta content='width=device-width, initial-scale=1' name='viewport'/>
@@ -16,12 +16,14 @@
   &lt;style&gt;&lt;!--/*<b:skin><![CDATA[*/]]></b:skin>
   <link as='style' href='https://suisou.pages.dev/v3/suisou.css' rel='preload'/>
   <link href='https://suisou.pages.dev/fonts/font-aq-ui/font-aq-ui.css' rel='stylesheet'/>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-UMsiOjbmGv1ol2vjUtOTDPN71jmOgxg9XMx1COgalJlvYvOoWBCdSHphcif+1FuY' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-Hlgz7R2Lk01L9TD3h52pc/FbF9dJ6vsMPQS5LX0wQVbWFrlwL/rgbylThVQ7lKO1' src='https://cdn.jsdelivr.net/npm/markdown-it@15.2.1/dist/browser/markdown-it.umd.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-VrYx4oau9lxBAdghWXflq9BJKorwT1XR9RlFjuWn/zezZu6V2+NB/zkLG4UlXK61' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3.1.0/dist/markdown-it-emoji.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-Pr6F8RaoTXNEMk4BeXhXXi/4PFBdVD/Xnwky8YoNcjJtNN0zWCEemWROOYp6rOZY' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4.0.0/dist/markdown-it-deflist.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
-  <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
+  <b:if cond='data:view.isSingleItem'>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-UMsiOjbmGv1ol2vjUtOTDPN71jmOgxg9XMx1COgalJlvYvOoWBCdSHphcif+1FuY' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-Hlgz7R2Lk01L9TD3h52pc/FbF9dJ6vsMPQS5LX0wQVbWFrlwL/rgbylThVQ7lKO1' src='https://cdn.jsdelivr.net/npm/markdown-it@15.2.1/dist/browser/markdown-it.umd.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-VrYx4oau9lxBAdghWXflq9BJKorwT1XR9RlFjuWn/zezZu6V2+NB/zkLG4UlXK61' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3.1.0/dist/markdown-it-emoji.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-Pr6F8RaoTXNEMk4BeXhXXi/4PFBdVD/Xnwky8YoNcjJtNN0zWCEemWROOYp6rOZY' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4.0.0/dist/markdown-it-deflist.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
+    <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
+  </b:if>
   <link href='https://pickker.shiro-ka.workers.dev/style.css' rel='stylesheet'/>
 &lt;/head&gt;&lt;!--</head>--&gt;
 <body data-suisou-body=''>
@@ -53,7 +55,7 @@
             <b:widget-setting name='showDateHeader'>false</b:widget-setting>
             <b:widget-setting name='showShareButtons'>false</b:widget-setting>
             <b:widget-setting name='showCommentLink'>false</b:widget-setting>
-            <b:widget-setting name='showAuthor'>true</b:widget-setting>
+            <b:widget-setting name='showAuthor'>false</b:widget-setting>
             <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
             <b:widget-setting name='showLabels'>true</b:widget-setting>
             <b:widget-setting name='showLocation'>false</b:widget-setting>
@@ -77,7 +79,7 @@
               <b:loop values='data:posts' var='post'>
                 <article class='post' data-suisou-text='typeset' data-suisou-tray=''>
                   <b:if cond='data:view.isPost'>
-                    <p><small><time><data:post.date/></time></small></p>
+                    <p><small><time expr:datetime='data:post.date.iso8601'><data:post.date/></time></small></p>
                   </b:if>
                   <h1><data:post.title/></h1>
                   <b:if cond='data:view.isPost'>
@@ -131,13 +133,13 @@
               <ul class='side-posts'>
                 <b:if cond='data:view.isPost'>
                   <b:loop values='data:posts' var='post'>
-                    <li class='js-popular-item'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><data:post.title/></span></span></a></li>
+                    <li class='js-popular-item'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                   </b:loop>
                   <li class='js-label-post'/>
                   <li class='js-random-post'/>
                 <b:else/>
                   <b:loop values='data:posts' var='post'>
-                    <li><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><data:post.title/></span></span></a></li>
+                    <li><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                   </b:loop>
                 </b:if>
               </ul>
@@ -180,7 +182,7 @@
     <a href='https://github.com/shiro-ka/pickker'>pickker</a>
     <span>Suisou trench x jelly</span>
   </footer>
-  <dialog class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
+  <dialog aria-label='画像の拡大' class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
 
   <script src='https://pickker.shiro-ka.workers.dev/app.js'></script>
 

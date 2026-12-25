@@ -23,7 +23,7 @@
     .then(data => (data.feed?.entry || [])
       .map(p => {
         const link = p.link.find(l => l.rel === 'alternate')?.href;
-        return link ? { link, title: p.title.$t, thumb: p.media$thumbnail?.url || '' } : null;
+        return link ? { link, title: p.title.$t || 'タイトルなし', thumb: p.media$thumbnail?.url || '' } : null;
       })
       .filter(Boolean))
     .catch(() => []);

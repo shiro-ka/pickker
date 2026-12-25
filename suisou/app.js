@@ -33,7 +33,9 @@
     document.addEventListener('click', e => {
       const t = e.target;
       if (t.tagName === 'IMG' && !t.classList.contains('emoji') && t.closest('.js-post-body') && !t.closest('a')) {
-        modal.querySelector('img').src = bigImage(t.src);
+        const img = modal.querySelector('img');
+        img.src = bigImage(t.src);
+        img.alt = t.alt;
         modal.showModal();
       }
     });
@@ -101,17 +103,19 @@
     };
   };
 
+  const LT = '\uE000';
   let md;
   function markdownToHTML(src) {
     if (!md) {
       md = window.markdownit({
-        html: true, breaks: true, linkify: true, typographer: true, langPrefix: 'hljs language-',
+        html: true, breaks: true, linkify: true, langPrefix: 'hljs language-',
         highlight: (code, lang) => {
           if (!window.hljs) return '';
+          code = code.replaceAll(LT, '<');
           if (lang && window.hljs.getLanguage(lang)) return window.hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
           return lang ? '' : window.hljs.highlightAuto(code).value;
         },
-      }).use(cjkEmphasis);
+      }).use(cjkEmphasis).disable('code');
       if (window.markdownitEmoji) md.use(window.markdownitEmoji);
       if (window.markdownitDeflist) md.use(window.markdownitDeflist);
       if (window.markdownitContainer) {
@@ -191,14 +195,21 @@
         return `<figure><figcaption>${md.utils.escapeHtml(m[2])}</figcaption>${defaultFence(tokens, idx, options, env, self)}</figure>\n`;
       };
     }
-    return md.render(src);
+    return md.render(src).replaceAll(LT, '&lt;');
   }
 
   function renderMarkdown() {
     const el = $('.js-post-body');
-    if (!el || !window.markdownit) return;
-    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
-    let src = normalizeBloggerImages(decode(el.innerHTML.replace(/<p(?=[\s>])[^>]*>\s*/gi, '').replace(/\s*<\/p>/gi, '\n\n')));
+    if (!el || !window.markdownit || document.documentElement.dataset.markdown === 'off') return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value.replaceAll('<', LT); };
+    const html = el.innerHTML.replace(/<p(?=[\s>])[^>]*>\s*/gi, '').replace(/\s*<\/p>/gi, '\n\n');
+    const TAG = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^\s\/>]*(?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/g;
+    let text = '', last = 0;
+    for (const m of html.matchAll(TAG)) {
+      text += decode(html.slice(last, m.index)) + m[0];
+      last = m.index + m[0].length;
+    }
+    let src = normalizeBloggerImages(text + decode(html.slice(last)));
     const fences = [];
     let pos = 0, fence = null, start = 0;
     for (const line of src.split('\n')) {
@@ -267,7 +278,7 @@
       if (target && top > LINE && top < innerHeight && innerHeight + scrollY >= document.documentElement.scrollHeight - 1) current = target;
       links.forEach(a => {
         const on = !!current && a.getAttribute('href') === '#' + current.id;
-        a.toggleAttribute('aria-current', on);
+        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
         if (on && lastActive !== a) {
           lastActive = a;
           const offset = a.getBoundingClientRect().top - toc.getBoundingClientRect().top - toc.clientHeight / 2;
@@ -293,11 +304,11 @@
       },
       set(u, data) {
         const v = JSON.stringify({ ts: Date.now(), data });
-        try { localStorage.setItem(KEY + u, v); }
-        catch {
+        try { localStorage.setItem(KEY + u, v); return; } catch {}
+        try {
           Object.keys(localStorage).forEach(k => k.startsWith(KEY) && localStorage.removeItem(k));
-          try { localStorage.setItem(KEY + u, v); } catch {}
-        }
+          localStorage.setItem(KEY + u, v);
+        } catch {}
       }
     };
     const cardHTML = (href, d) => {
