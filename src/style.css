@@ -932,6 +932,7 @@ body {
 }
 
 .feed-heading { margin-block-end: var(--space-3); }
+.feed-heading:empty { display: none; }
 .feed-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(14rem, (100% - var(--space-3)) / 2), 1fr));

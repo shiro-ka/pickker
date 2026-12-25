@@ -24,12 +24,12 @@
     <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
     <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   </b:if>
-  <link href='https://pickker.shiro-ka.workers.dev/7b8154a048/style.css' rel='stylesheet'/>
+  <link href='https://pickker.shiro-ka.workers.dev/015f4e46e3/style.css' rel='stylesheet'/>
 &lt;/head&gt;&lt;!--</head>--&gt;
 <body data-suisou-body=''>
   <header class='site-header'>
     <b:section id='ヘッダー'>
-      <b:widget id='Header0' locked='false' title='Header' type='Header'>
+      <b:widget id='Header0' locked='true' title='Header' type='Header'>
         <b:includable id='main'>
           <div class='site-header-inner' data-suisou='container-l'>
             <a class='site-title' expr:href='data:blog.homepageUrl'>
@@ -158,6 +158,12 @@
         </b:widget>
       </b:section>
       <nav aria-label='ラベルと目次' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
+        <b:if cond='data:view.isPost or data:view.isPage'>
+          <section class='side-toc js-side-toc' data-suisou-tray=''>
+            <h2 class='side-heading' data-suisou-text='fs-14 fw-700'>目次</h2>
+            <ul class='js-toc' data-suisou-text='toc'/>
+          </section>
+        </b:if>
         <b:section id='ラベルリスト/目次'>
           <b:widget id='Label0' locked='false' title='ラベル' type='Label' version='1'>
             <b:widget-settings>
@@ -168,12 +174,6 @@
               <b:widget-setting name='showFreqNumbers'>false</b:widget-setting>
             </b:widget-settings>
             <b:includable id='main'>
-              <b:if cond='data:view.isPost or data:view.isPage'>
-                <section class='side-toc js-side-toc' data-suisou-tray=''>
-                  <h2 class='side-heading' data-suisou-text='fs-14 fw-700'>目次</h2>
-                  <ul class='js-toc' data-suisou-text='toc'/>
-                </section>
-              </b:if>
               <section class='side-labels' data-suisou-tray=''>
                 <h2 class='side-heading' data-suisou-text='fs-14 fw-700'>ラベル</h2>
                 <p class='side-label-list'>
@@ -194,14 +194,14 @@
   </footer>
   <dialog aria-label='画像の拡大' class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
 
-  <script src='https://pickker.shiro-ka.workers.dev/7b8154a048/app.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/015f4e46e3/app.js'></script>
 
   <b:if cond='data:view.isMultipleItems'>
-  <script src='https://pickker.shiro-ka.workers.dev/7b8154a048/feed.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/015f4e46e3/feed.js'></script>
   </b:if>
 
   <b:if cond='data:view.isPost'>
-  <script src='https://pickker.shiro-ka.workers.dev/7b8154a048/related.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/015f4e46e3/related.js'></script>
   </b:if>
 </body>
 </html>

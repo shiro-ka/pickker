@@ -961,6 +961,7 @@
     }
 
     .feed-heading { margin-block-end: var(--space-3); }
+    .feed-heading:empty { display: none; }
     .feed-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(14rem, (100% - var(--space-3)) / 2), 1fr));
@@ -1036,7 +1037,7 @@
 <body>
   <header class='site-header'>
     <b:section id='ヘッダー'>
-      <b:widget id='Header0' locked='false' title='Header' type='Header'>
+      <b:widget id='Header0' locked='true' title='Header' type='Header'>
         <b:includable id='main'>
           <div class='site-header-inner container'>
             <a class='site-title' expr:href='data:blog.homepageUrl'>
@@ -1166,6 +1167,12 @@
         </b:widget>
       </b:section>
       <nav aria-label='ラベルと目次' class='side-nav drawer dock js-side-nav' id='side-nav' popover=''>
+        <b:if cond='data:view.isPost or data:view.isPage'>
+          <section class='side-toc panel js-side-toc'>
+            <h2 class='side-heading'>目次</h2>
+            <ul class='toc js-toc'/>
+          </section>
+        </b:if>
         <b:section id='ラベルリスト/目次'>
           <b:widget id='Label0' locked='false' title='ラベル' type='Label' version='1'>
             <b:widget-settings>
@@ -1176,12 +1183,6 @@
               <b:widget-setting name='showFreqNumbers'>false</b:widget-setting>
             </b:widget-settings>
             <b:includable id='main'>
-              <b:if cond='data:view.isPost or data:view.isPage'>
-                <section class='side-toc panel js-side-toc'>
-                  <h2 class='side-heading'>目次</h2>
-                  <ul class='toc js-toc'/>
-                </section>
-              </b:if>
               <section class='side-labels panel'>
                 <h2 class='side-heading'>ラベル</h2>
                 <p class='side-label-list'>
