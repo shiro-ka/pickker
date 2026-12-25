@@ -75,6 +75,16 @@
               <header class='feed-heading js-feed-heading' data-suisou-text='typeset' data-suisou-tray=''/>
               <div class='feed-cards js-feed-index'/>
               <nav aria-label='ページ' class='feed-pages js-feed-pagination'/>
+              <noscript>
+                <div class='feed-noscript' data-suisou-text='typeset' data-suisou-tray=''>
+                  <ul>
+                    <b:loop values='data:posts' var='post'>
+                      <li><a expr:href='data:post.url'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></a> <small><time expr:datetime='data:post.date.iso8601'><data:post.date/></time></small></li>
+                    </b:loop>
+                  </ul>
+                  <b:if cond='data:olderPageUrl'><p><a expr:href='data:olderPageUrl'>次のページ</a></p></b:if>
+                </div>
+              </noscript>
             <b:else/>
               <b:loop values='data:posts' var='post'>
                 <article class='post' data-suisou-text='typeset' data-suisou-tray=''>
