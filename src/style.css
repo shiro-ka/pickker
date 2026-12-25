@@ -1130,6 +1130,7 @@ dialog:where(body *):not([open], :popover-open) {
   border-color: var(--color-error);
   background: var(--color-error-tint);
 }
+.typeset :where(table) :where(th) { white-space: nowrap; }
 }
 
 :root {
