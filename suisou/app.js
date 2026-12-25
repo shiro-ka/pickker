@@ -293,12 +293,12 @@
   }
 
   function loadLinkCards() {
-    const KEY = 'ogp:', TTL = 7 * 864e5;
+    const KEY = 'card:', TTL = 7 * 864e5, RETRY = 864e5, LIMIT = 512e3, WAIT = 8000;
     const cache = {
       get(u) {
         try {
           const o = JSON.parse(localStorage.getItem(KEY + u) || 'null');
-          if (!o || Date.now() - o.ts > TTL) { localStorage.removeItem(KEY + u); return null; }
+          if (!o || Date.now() - o.ts > (o.data.title ? TTL : RETRY)) { localStorage.removeItem(KEY + u); return null; }
           return o.data;
         } catch { return null; }
       },
@@ -311,39 +311,107 @@
         } catch {}
       }
     };
-    const cardHTML = (href, d) => {
-      let host = href;
-      try { host = new URL(href).hostname; } catch {}
-      return `<div class='link-card' data-suisou-item=''>
-        <a data-suisou-item='media' href='${esc(href)}' target='_blank' rel='noopener noreferrer'>
+    try { Object.keys(localStorage).forEach(k => k.startsWith('ogp:') && localStorage.removeItem(k)); } catch {}
+    const lang = document.documentElement.lang || 'en';
+    let home = '';
+    try { home = new URL(document.documentElement.dataset.home).hostname; } catch {}
+    const clean = s => (s || '').replace(/\s+/g, ' ').trim();
+    const webURL = (v, base) => {
+      if (!v) return '';
+      try { const u = new URL(v, base); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; }
+    };
+    const pick = v => typeof v === 'string' ? v : v ? v[lang] || v['en-US'] || Object.values(v)[0] || '' : '';
+    const get = url => fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(WAIT) })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r; });
+    const getJSON = url => get(url).then(r => r.json());
+    const fromPage = async url => {
+      const r = await get(url);
+      const type = r.headers.get('content-type') || '';
+      if (!/html/i.test(type)) throw new Error(type);
+      const reader = r.body.getReader(), chunks = [];
+      for (let size = 0; size < LIMIT;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        size += value.length;
+      }
+      reader.cancel().catch(() => {});
+      const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+      const head = new TextDecoder('windows-1252').decode(bytes.subarray(0, 4096));
+      const charset = (type.match(/charset=["']?([\w-]+)/i) || head.match(/<meta[^>]+charset=["']?([\w-]+)/i) || [])[1];
+      let text;
+      try { text = new TextDecoder(charset || 'utf-8').decode(bytes); } catch { text = new TextDecoder().decode(bytes); }
+      const doc = new DOMParser().parseFromString(text, 'text/html');
+      const meta = k => clean(doc.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.getAttribute('content'));
+      const base = r.url || url;
+      const title = meta('og:title') || clean(doc.title);
+      if (!title || webURL(title) && /^\S+$/.test(title)) throw new Error('title');
+      return { title, description: (meta('og:description') || meta('description')).slice(0, 300), image: webURL(meta('og:image') || meta('twitter:image'), base) };
+    };
+    const fromBlog = async u => {
+      const j = await getJSON(`${location.origin}/feeds/posts/summary?alt=json&max-results=1&path=${encodeURIComponent(u.pathname)}`);
+      const e = j.feed.entry?.[0];
+      if (!e) throw new Error('entry');
+      const thumb = (e.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
+      return { title: clean(e.title?.$t), image: webURL(thumb) };
+    };
+    const fromAMO = async u => {
+      const slug = u.pathname.match(/^\/(?:[\w-]+\/)?(?:firefox|android)\/addon\/([^/]+)/)?.[1];
+      if (!slug) throw new Error('slug');
+      const j = await getJSON(`https://addons.mozilla.org/api/v5/addons/addon/${slug}/?lang=${encodeURIComponent(lang)}`);
+      return { title: clean(pick(j.name)), description: clean(pick(j.summary)), icon: webURL(j.icons?.['128'] || j.icon_url) };
+    };
+    const fromGitHub = async u => {
+      const [owner, repo] = u.pathname.split('/').filter(Boolean);
+      if (!repo) throw new Error('repo');
+      const j = await getJSON(`https://api.github.com/repos/${owner}/${repo.replace(/\.git$/, '')}`);
+      return { title: clean(j.full_name), description: clean(j.description), icon: webURL(j.owner?.avatar_url) };
+    };
+    const lookup = u => {
+      if (u.hostname === home) return fromBlog(u).catch(() => fromPage(u.href));
+      if (u.hostname === 'addons.mozilla.org') return fromAMO(u);
+      if (u.hostname === 'github.com') return fromGitHub(u);
+      return fromPage(u.href);
+    };
+    const cardHTML = (u, d) => `<div class='link-card' data-suisou-item=''>
+        <a data-suisou-item='media' href='${esc(u.href)}' target='_blank' rel='noopener noreferrer'>
           <span data-suisou-item='media-content'>
-            <header><span data-suisou-text='clamp-2'>${esc(d.title || href)}</span><span class='link-card-host'>${d.logo?.url ? `<img src='${esc(d.logo.url)}' alt='' onerror='this.remove()'/>` : ''}${esc(host)}</span></header>
+            <header><span data-suisou-text='clamp-2'>${esc(d.title)}</span>${d.host ? `<span>${esc(d.host)}</span>` : ''}</header>
             ${d.description ? `<span data-suisou-text='fs-12 clamp-2'>${esc(d.description)}</span>` : ''}
           </span>
-          ${d.image?.url ? `<img class='link-card-image' data-suisou-item='media-tail' src='${esc(d.image.url)}' alt='' loading='lazy'/>` : ''}
+          ${d.icon ? `<span class='link-card-icon' data-suisou-item='square large media-tail'><img src='${esc(d.icon)}' alt='' loading='lazy' onerror='this.parentNode.remove()'/></span>` : ''}
+          ${d.image ? `<img class='link-card-image' data-suisou-item='media-tail' src='${esc(d.image)}' alt='' loading='lazy' onerror='this.remove()'/>` : ''}
         </a>
       </div>`;
-    };
-    const insert = (href, p, d) => {
+    const insert = (u, a, p, d) => {
+      const text = clean(a.textContent);
+      const name = text && !(webURL(text) && /^\S+$/.test(text)) ? text : '';
+      const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
       const tpl = document.createElement('template');
-      tpl.innerHTML = cardHTML(href, d).trim();
-      p.after(tpl.content.firstElementChild);
+      tpl.innerHTML = cardHTML(u, {
+        title: d.title || name || u.hostname,
+        host: d.title || name ? u.hostname : '',
+        description: d.title ? d.description : '',
+        image: own || (d.title && d.image) || '',
+        icon: own || !d.title ? '' : d.icon || ''
+      }).trim();
+      p.replaceWith(tpl.content.firstElementChild);
     };
-    const fetchCard = (href, p) => {
-      const c = cache.get(href);
-      if (c) return insert(href, p, c);
-      fetch('https://api.microlink.io/?url=' + encodeURIComponent(href))
-        .then(r => r.json())
-        .then(j => { if (j.status === 'success') { cache.set(href, j.data); insert(href, p, j.data); } })
-        .catch(() => {});
+    const fetchCard = (u, a, p) => {
+      const c = cache.get(u.href);
+      if (c) return insert(u, a, p, c);
+      lookup(u).catch(() => ({})).then(d => {
+        cache.set(u.href, d);
+        insert(u, a, p, d);
+      });
     };
     const targets = new Map();
     $$('.js-post-body a[href]').forEach(a => {
-      const href = a.getAttribute('href');
-      if (!href?.startsWith('http')) return;
+      const href = webURL(a.getAttribute('href'));
+      if (!href) return;
       const p = a.closest('p');
       if (p && p.children.length === 1 && p.firstElementChild === a && p.textContent.trim() === a.textContent.trim()) {
-        targets.set(a, { href, p });
+        targets.set(a, { u: new URL(href), p });
       }
     });
     const io = new IntersectionObserver((entries, ob) => {
@@ -351,7 +419,7 @@
         if (!e.isIntersecting) return;
         ob.unobserve(e.target);
         const t = targets.get(e.target);
-        if (t) fetchCard(t.href, t.p);
+        if (t) fetchCard(t.u, e.target, t.p);
       });
     }, { rootMargin: '1500px' });
     targets.forEach((_, a) => io.observe(a));

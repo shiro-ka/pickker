@@ -168,15 +168,9 @@
       background: var(--suisou-color-error-tint);
     }
 
-    .link-card-host {
-      display: flex;
-      align-items: center;
-      gap: var(--suisou-space-1);
-    }
-    .link-card-host img {
-      width: 1rem;
-      height: 1rem;
+    .link-card-icon img {
       margin: 0;
+      max-height: none;
       border-radius: 0;
     }
     .link-card-image {
@@ -694,12 +688,12 @@
     }
 
     function loadLinkCards() {
-      const KEY = 'ogp:', TTL = 7 * 864e5;
+      const KEY = 'card:', TTL = 7 * 864e5, RETRY = 864e5, LIMIT = 512e3, WAIT = 8000;
       const cache = {
         get(u) {
           try {
             const o = JSON.parse(localStorage.getItem(KEY + u) || 'null');
-            if (!o || Date.now() - o.ts &gt; TTL) { localStorage.removeItem(KEY + u); return null; }
+            if (!o || Date.now() - o.ts &gt; (o.data.title ? TTL : RETRY)) { localStorage.removeItem(KEY + u); return null; }
             return o.data;
           } catch { return null; }
         },
@@ -712,39 +706,107 @@
           } catch {}
         }
       };
-      const cardHTML = (href, d) =&gt; {
-        let host = href;
-        try { host = new URL(href).hostname; } catch {}
-        return `&lt;div class='link-card' data-suisou-item=''&gt;
-          &lt;a data-suisou-item='media' href='${esc(href)}' target='_blank' rel='noopener noreferrer'&gt;
+      try { Object.keys(localStorage).forEach(k =&gt; k.startsWith('ogp:') &amp;&amp; localStorage.removeItem(k)); } catch {}
+      const lang = document.documentElement.lang || 'en';
+      let home = '';
+      try { home = new URL(document.documentElement.dataset.home).hostname; } catch {}
+      const clean = s =&gt; (s || '').replace(/\s+/g, ' ').trim();
+      const webURL = (v, base) =&gt; {
+        if (!v) return '';
+        try { const u = new URL(v, base); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; }
+      };
+      const pick = v =&gt; typeof v === 'string' ? v : v ? v[lang] || v['en-US'] || Object.values(v)[0] || '' : '';
+      const get = url =&gt; fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(WAIT) })
+        .then(r =&gt; { if (!r.ok) throw new Error(r.status); return r; });
+      const getJSON = url =&gt; get(url).then(r =&gt; r.json());
+      const fromPage = async url =&gt; {
+        const r = await get(url);
+        const type = r.headers.get('content-type') || '';
+        if (!/html/i.test(type)) throw new Error(type);
+        const reader = r.body.getReader(), chunks = [];
+        for (let size = 0; size &lt; LIMIT;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          size += value.length;
+        }
+        reader.cancel().catch(() =&gt; {});
+        const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+        const head = new TextDecoder('windows-1252').decode(bytes.subarray(0, 4096));
+        const charset = (type.match(/charset=["']?([\w-]+)/i) || head.match(/&lt;meta[^&gt;]+charset=["']?([\w-]+)/i) || [])[1];
+        let text;
+        try { text = new TextDecoder(charset || 'utf-8').decode(bytes); } catch { text = new TextDecoder().decode(bytes); }
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        const meta = k =&gt; clean(doc.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.getAttribute('content'));
+        const base = r.url || url;
+        const title = meta('og:title') || clean(doc.title);
+        if (!title || webURL(title) &amp;&amp; /^\S+$/.test(title)) throw new Error('title');
+        return { title, description: (meta('og:description') || meta('description')).slice(0, 300), image: webURL(meta('og:image') || meta('twitter:image'), base) };
+      };
+      const fromBlog = async u =&gt; {
+        const j = await getJSON(`${location.origin}/feeds/posts/summary?alt=json&amp;max-results=1&amp;path=${encodeURIComponent(u.pathname)}`);
+        const e = j.feed.entry?.[0];
+        if (!e) throw new Error('entry');
+        const thumb = (e.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
+        return { title: clean(e.title?.$t), image: webURL(thumb) };
+      };
+      const fromAMO = async u =&gt; {
+        const slug = u.pathname.match(/^\/(?:[\w-]+\/)?(?:firefox|android)\/addon\/([^/]+)/)?.[1];
+        if (!slug) throw new Error('slug');
+        const j = await getJSON(`https://addons.mozilla.org/api/v5/addons/addon/${slug}/?lang=${encodeURIComponent(lang)}`);
+        return { title: clean(pick(j.name)), description: clean(pick(j.summary)), icon: webURL(j.icons?.['128'] || j.icon_url) };
+      };
+      const fromGitHub = async u =&gt; {
+        const [owner, repo] = u.pathname.split('/').filter(Boolean);
+        if (!repo) throw new Error('repo');
+        const j = await getJSON(`https://api.github.com/repos/${owner}/${repo.replace(/\.git$/, '')}`);
+        return { title: clean(j.full_name), description: clean(j.description), icon: webURL(j.owner?.avatar_url) };
+      };
+      const lookup = u =&gt; {
+        if (u.hostname === home) return fromBlog(u).catch(() =&gt; fromPage(u.href));
+        if (u.hostname === 'addons.mozilla.org') return fromAMO(u);
+        if (u.hostname === 'github.com') return fromGitHub(u);
+        return fromPage(u.href);
+      };
+      const cardHTML = (u, d) =&gt; `&lt;div class='link-card' data-suisou-item=''&gt;
+          &lt;a data-suisou-item='media' href='${esc(u.href)}' target='_blank' rel='noopener noreferrer'&gt;
             &lt;span data-suisou-item='media-content'&gt;
-              &lt;header&gt;&lt;span data-suisou-text='clamp-2'&gt;${esc(d.title || href)}&lt;/span&gt;&lt;span class='link-card-host'&gt;${d.logo?.url ? `&lt;img src='${esc(d.logo.url)}' alt='' onerror='this.remove()'/&gt;` : ''}${esc(host)}&lt;/span&gt;&lt;/header&gt;
+              &lt;header&gt;&lt;span data-suisou-text='clamp-2'&gt;${esc(d.title)}&lt;/span&gt;${d.host ? `&lt;span&gt;${esc(d.host)}&lt;/span&gt;` : ''}&lt;/header&gt;
               ${d.description ? `&lt;span data-suisou-text='fs-12 clamp-2'&gt;${esc(d.description)}&lt;/span&gt;` : ''}
             &lt;/span&gt;
-            ${d.image?.url ? `&lt;img class='link-card-image' data-suisou-item='media-tail' src='${esc(d.image.url)}' alt='' loading='lazy'/&gt;` : ''}
+            ${d.icon ? `&lt;span class='link-card-icon' data-suisou-item='square large media-tail'&gt;&lt;img src='${esc(d.icon)}' alt='' loading='lazy' onerror='this.parentNode.remove()'/&gt;&lt;/span&gt;` : ''}
+            ${d.image ? `&lt;img class='link-card-image' data-suisou-item='media-tail' src='${esc(d.image)}' alt='' loading='lazy' onerror='this.remove()'/&gt;` : ''}
           &lt;/a&gt;
         &lt;/div&gt;`;
-      };
-      const insert = (href, p, d) =&gt; {
+      const insert = (u, a, p, d) =&gt; {
+        const text = clean(a.textContent);
+        const name = text &amp;&amp; !(webURL(text) &amp;&amp; /^\S+$/.test(text)) ? text : '';
+        const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
         const tpl = document.createElement('template');
-        tpl.innerHTML = cardHTML(href, d).trim();
-        p.after(tpl.content.firstElementChild);
+        tpl.innerHTML = cardHTML(u, {
+          title: d.title || name || u.hostname,
+          host: d.title || name ? u.hostname : '',
+          description: d.title ? d.description : '',
+          image: own || (d.title &amp;&amp; d.image) || '',
+          icon: own || !d.title ? '' : d.icon || ''
+        }).trim();
+        p.replaceWith(tpl.content.firstElementChild);
       };
-      const fetchCard = (href, p) =&gt; {
-        const c = cache.get(href);
-        if (c) return insert(href, p, c);
-        fetch('https://api.microlink.io/?url=' + encodeURIComponent(href))
-          .then(r =&gt; r.json())
-          .then(j =&gt; { if (j.status === 'success') { cache.set(href, j.data); insert(href, p, j.data); } })
-          .catch(() =&gt; {});
+      const fetchCard = (u, a, p) =&gt; {
+        const c = cache.get(u.href);
+        if (c) return insert(u, a, p, c);
+        lookup(u).catch(() =&gt; ({})).then(d =&gt; {
+          cache.set(u.href, d);
+          insert(u, a, p, d);
+        });
       };
       const targets = new Map();
       $$('.js-post-body a[href]').forEach(a =&gt; {
-        const href = a.getAttribute('href');
-        if (!href?.startsWith('http')) return;
+        const href = webURL(a.getAttribute('href'));
+        if (!href) return;
         const p = a.closest('p');
         if (p &amp;&amp; p.children.length === 1 &amp;&amp; p.firstElementChild === a &amp;&amp; p.textContent.trim() === a.textContent.trim()) {
-          targets.set(a, { href, p });
+          targets.set(a, { u: new URL(href), p });
         }
       });
       const io = new IntersectionObserver((entries, ob) =&gt; {
@@ -752,7 +814,7 @@
           if (!e.isIntersecting) return;
           ob.unobserve(e.target);
           const t = targets.get(e.target);
-          if (t) fetchCard(t.href, t.p);
+          if (t) fetchCard(t.u, e.target, t.p);
         });
       }, { rootMargin: '1500px' });
       targets.forEach((_, a) =&gt; io.observe(a));
