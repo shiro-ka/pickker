@@ -21,6 +21,13 @@ const FEED = {
   },
 };
 
+const searchFeed = (matches, cap = Infinity) => f => {
+  const u = new URL(f), size = +u.searchParams.get('max-results'), from = +u.searchParams.get('start-index') - 1;
+  const left = Math.max(0, Math.min(size, matches - from));
+  const entry = Array.from({ length: Math.min(left, cap) }, (_, i) => ({ ...FEED.feed.entry[0], title: { $t: `検索 ${from + i + 1} 番` } }));
+  return Promise.resolve({ ok: true, json: () => Promise.resolve({ feed: { ...FEED.feed, 'openSearch$totalResults': { $t: String(left) }, entry } }) });
+};
+
 const unescape = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
 
 function run(dir, url, feed = FEED, fetchImpl = null, early = false) {
@@ -70,6 +77,7 @@ function run(dir, url, feed = FEED, fetchImpl = null, early = false) {
 
 const BASE = 'https://example.com/feeds/posts/summary';
 const Q = 'alt=json&max-results=12&start-index=';
+const ALL = 'alt=json&max-results=150&start-index=1';
 const cases = [
   ['ホーム', 'https://example.com/', {
     feed: `${BASE}?${Q}1`, heading: '', pages: ['/', '/?page=2', '/?page=3'] }],
@@ -77,11 +85,12 @@ const cases = [
     feed: `${BASE}/-/Blogger Tips?${Q}1`, heading: 'Blogger Tips / 30 件',
     pages: ['/search/label/Blogger%20Tips', '/search/label/Blogger%20Tips?page=2', '/search/label/Blogger%20Tips?page=3'] }],
   ['検索', 'https://example.com/search?q=pico', {
-    feed: `${BASE}?${Q}1&q=pico`, heading: '“pico” の検索結果 / 30 件',
+    feed: `${BASE}?${ALL}&q=pico`, heading: '“pico” の検索結果 / 30 件',
     pages: ['/search?q=pico', '/search?q=pico&page=2', '/search?q=pico&page=3'] }],
   ['検索の3ページ目', 'https://example.com/search?q=pico&page=3', {
-    feed: `${BASE}?${Q}25&q=pico`, heading: '“pico” の検索結果 / 30 件',
+    feed: `${BASE}?${ALL}&q=pico`, heading: '“pico” の検索結果 / 30 件',
     pages: ['/search?q=pico', '/search?q=pico&page=2', '/search?q=pico&page=3'] }],
+  ['壊れたラベル', 'https://example.com/search/label/%E3%81', { heading: '%E3%81 / 30 件' }],
   ['月アーカイブ', 'https://example.com/2026/04/', {
     feed: `${BASE}?${Q}1&published-min=2026-04-01T00:00:00+09:00&published-max=2026-05-01T00:00:00+09:00`, heading: '2026年4月の記事 / 30 件',
     pages: ['/2026/04/', '/2026/04/?page=2', '/2026/04/?page=3'] }],
@@ -104,11 +113,11 @@ const check = (name, got, want) => {
 
 for (const dir of ['src', 'suisou']) {
   for (const [label, url, want] of cases) {
-    const got = await run(dir, url);
+    const got = await run(dir, url, FEED, url.includes('?q=') ? searchFeed(30) : null);
     for (const k of Object.keys(want)) check(`${dir} ${label} の ${k}`, got[k], want[k]);
   }
   for (const [label, url, want] of cases) {
-    const got = await run(dir, url, FEED, null, true);
+    const got = await run(dir, url, FEED, url.includes('?q=') ? searchFeed(30) : null, true);
     for (const k of Object.keys(want)) check(`${dir} 先に読む ${label} の ${k}`, got[k], want[k]);
     check(`${dir} 先に読む ${label} で同じ URL を2回読まない`, got.requested.length, new Set(got.requested.map(String)).size);
   }
@@ -116,6 +125,13 @@ for (const dir of ['src', 'suisou']) {
     let n = 0;
     const again = await run(dir, 'https://example.com/', FEED, () => ++n === 1 ? first() : Promise.resolve({ ok: true, json: () => Promise.resolve(FEED) }), true);
     check(`${dir} 先に読んで${why}なら読み直す`, [again.requested[0] === again.requested[1], again.cards.includes('テスト記事')], [true, true]);
+  }
+  const third = await run(dir, 'https://example.com/search?q=pico&page=3', FEED, searchFeed(30));
+  check(`${dir} 検索の3ページ目は25番から30番まで`, [...third.cards.matchAll(/検索 (\d+) 番/g)].map(m => +m[1]), [25, 26, 27, 28, 29, 30]);
+  check(`${dir} 検索は1回だけ読む`, third.requested.length, 1);
+  for (const [matches, reads, shown = `${matches} 件`, cap] of [[160, 2], [150, 2], [0, 1], [142, 2, '142 件', 107], [300, 5, '300 件', 70], [2000, 5, '750 件以上']]) {
+    const many = await run(dir, 'https://example.com/search?q=pico', FEED, searchFeed(matches, cap), true);
+    check(`${dir} 検索 ${matches} 件(1回に ${cap ?? 150} 件まで返る)`, [many.heading, many.requested.length], [`“pico” の検索結果 / ${shown}`, reads]);
   }
   const quote = await run(dir, "https://example.com/search/x'a='1'", { feed: { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], category: [{ term: "Tom's" }] }] } });
   check(`${dir} パスの ' がページ送りの属性から出ない`, quote.pages.length > 0 && quote.pages.every(h => h.startsWith("/search/x'a='1'")), true);

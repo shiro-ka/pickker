@@ -31,10 +31,10 @@
   const render = (p, target) => {
     shown.add(pathOf(p.link));
     //@@css
-    target.innerHTML = `<a class='side-post media' href='${esc(p.link)}'>${p.thumb ? `<img alt='' class='side-post-image' src='${esc(p.thumb)}'/>` : ''}<span class='media-content'><span class='clamp-2'>${esc(p.title)}</span></span></a>`;
+    target.innerHTML = `<a class='side-post media' href='${esc(p.link)}'>${p.thumb ? `<img alt='' class='side-post-image' src='${esc(p.thumb)}' onerror='this.remove()'/>` : ''}<span class='media-content'><span class='clamp-2'>${esc(p.title)}</span></span></a>`;
     //@@end
     //@@suisou
-    target.innerHTML = `<a class='side-post' data-suisou-item='media' href='${esc(p.link)}'>${p.thumb ? `<img alt='' class='side-post-image' data-suisou-item='media-figure square large' src='${esc(p.thumb)}'/>` : ''}<span data-suisou-item='media-content'><span data-suisou-text='clamp-2'>${esc(p.title)}</span></span></a>`;
+    target.innerHTML = `<a class='side-post' data-suisou-item='media' href='${esc(p.link)}'>${p.thumb ? `<img alt='' class='side-post-image' data-suisou-item='media-figure square large' src='${esc(p.thumb)}' onerror='this.remove()'/>` : ''}<span data-suisou-item='media-content'><span data-suisou-text='clamp-2'>${esc(p.title)}</span></span></a>`;
     //@@end
   };
 

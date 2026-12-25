@@ -19,17 +19,18 @@
     (() =&gt; {
       const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
       const PER = 12;
-      const label = (m =&gt; m ? decodeURIComponent(m[1]) : '')(location.pathname.match(/^\/search\/label\/([^/]+)/));
+      const BATCH = 150;
+      const label = (m =&gt; { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
       const query = new URLSearchParams(location.search).get('q') || '';
       const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
       const pageOf = s =&gt; { const n = Number(s); return Number.isInteger(n) &amp;&amp; n &gt;= 1 ? n : 1; };
       const cur = pageOf(new URLSearchParams(location.search).get('page'));
-      const feedURL = (n, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1, ...(query &amp;&amp; { q: query }), ...more });
+      const feedURL = (start, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': query ? BATCH : PER, 'start-index': start, ...(query &amp;&amp; { q: query }), ...more });
       const { dataset } = document.documentElement;
       dataset.listWait = '';
       setTimeout(() =&gt; delete dataset.listWait, 5000);
       if (archiveMatch) return;
-      const url = feedURL(cur);
+      const url = feedURL(query ? 1 : (cur - 1) * PER + 1);
       window.pickkerEarlyFeed = { url, response: fetch(url).catch(() =&gt; null) };
     })();
     //]]&gt;
@@ -46,7 +47,7 @@
     <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
     <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   </b:if>
-  <link href='https://pickker.shiro-ka.workers.dev/b3570f6984/style.css' rel='stylesheet'/>
+  <link href='https://pickker.shiro-ka.workers.dev/7ff99c4ab5/style.css' rel='stylesheet'/>
 &lt;/head&gt;&lt;!--</head>--&gt;
 <body data-suisou='min-screen' data-suisou-body='' data-suisou-layout='stack gap-0'>
   <header class='site-header'>
@@ -164,7 +165,7 @@
             <section class='side-popular' data-suisou-tray='' expr:aria-label='data:view.isPost ? &quot;関連記事&quot; : &quot;人気の記事&quot;'>
               <ul class='side-posts' data-suisou-layout='stack'>
                 <b:loop values='data:posts' var='post'>
-                  <li class='side-posts-popular js-side-popular'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
+                  <li class='side-posts-popular js-side-popular'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail' onerror='this.remove()'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                 </b:loop>
                 <b:if cond='data:view.isPost'>
                   <li class='js-side-label'/>
@@ -212,14 +213,14 @@
   </footer>
   <dialog aria-label='画像の拡大' class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
 
-  <script src='https://pickker.shiro-ka.workers.dev/b3570f6984/app.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/7ff99c4ab5/app.js'></script>
 
   <b:if cond='data:view.isMultipleItems'>
-  <script src='https://pickker.shiro-ka.workers.dev/b3570f6984/feed.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/7ff99c4ab5/feed.js'></script>
   </b:if>
 
   <b:if cond='data:view.isPost'>
-  <script src='https://pickker.shiro-ka.workers.dev/b3570f6984/related.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/7ff99c4ab5/related.js'></script>
   </b:if>
 </body>
 </html>

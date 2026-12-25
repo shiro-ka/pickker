@@ -19,17 +19,18 @@
     (() =&gt; {
       const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
       const PER = 12;
-      const label = (m =&gt; m ? decodeURIComponent(m[1]) : '')(location.pathname.match(/^\/search\/label\/([^/]+)/));
+      const BATCH = 150;
+      const label = (m =&gt; { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
       const query = new URLSearchParams(location.search).get('q') || '';
       const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
       const pageOf = s =&gt; { const n = Number(s); return Number.isInteger(n) &amp;&amp; n &gt;= 1 ? n : 1; };
       const cur = pageOf(new URLSearchParams(location.search).get('page'));
-      const feedURL = (n, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1, ...(query &amp;&amp; { q: query }), ...more });
+      const feedURL = (start, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': query ? BATCH : PER, 'start-index': start, ...(query &amp;&amp; { q: query }), ...more });
       const { dataset } = document.documentElement;
       dataset.listWait = '';
       setTimeout(() =&gt; delete dataset.listWait, 5000);
       if (archiveMatch) return;
-      const url = feedURL(cur);
+      const url = feedURL(query ? 1 : (cur - 1) * PER + 1);
       window.pickkerEarlyFeed = { url, response: fetch(url).catch(() =&gt; null) };
     })();
     //]]&gt;
@@ -1585,7 +1586,7 @@
             <section class='side-popular panel' expr:aria-label='data:view.isPost ? &quot;関連記事&quot; : &quot;人気の記事&quot;'>
               <ul class='side-posts'>
                 <b:loop values='data:posts' var='post'>
-                  <li class='side-posts-popular js-side-popular'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
+                  <li class='side-posts-popular js-side-popular'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail' onerror='this.remove()'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
                 </b:loop>
                 <b:if cond='data:view.isPost'>
                   <li class='js-side-label'/>
@@ -1904,7 +1905,7 @@
         if (!el.id) el.id = 'toc-' + i;
         const level = +el.tagName[1];
         const li = document.createElement('li');
-        li.innerHTML = `&lt;a href='#${el.id}'&gt;${esc(el.textContent.trim())}&lt;/a&gt;`;
+        li.innerHTML = `&lt;a href='#${esc(el.id)}'&gt;${esc(el.textContent.trim())}&lt;/a&gt;`;
         while (stack.length &amp;&amp; stack.at(-1).level &gt;= level) stack.pop();
         if (!stack.length) toc.append(li);
         else {
@@ -1932,7 +1933,7 @@
           if (h.getBoundingClientRect().top &gt; LINE) break;
           current = h;
         }
-        const target = headings.find(h =&gt; '#' + h.id === location.hash);
+        const target = headings.find(h =&gt; new URL('#' + h.id, location.href).hash === location.hash);
         const top = target?.getBoundingClientRect().top;
         if (target &amp;&amp; top &gt; LINE &amp;&amp; top &lt; innerHeight &amp;&amp; innerHeight + scrollY &gt;= document.documentElement.scrollHeight - 1) current = target;
         links.forEach(a =&gt; {
@@ -2050,9 +2051,11 @@
           &lt;/a&gt;
         &lt;/div&gt;`;
       const insert = (u, a, p, d) =&gt; {
-        const text = clean(a.textContent);
+        const words = a.cloneNode(true);
+        words.querySelectorAll('img.emoji').forEach(i =&gt; i.replaceWith(i.alt));
+        const text = clean(words.textContent);
         const name = text &amp;&amp; !sameHost(text, u) ? text : '';
-        const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
+        const own = webURL(a.querySelector('img:not(.emoji)')?.getAttribute('src') || '', location.href);
         const tpl = document.createElement('template');
         tpl.innerHTML = linkCardHTML(u, {
           title: d.title || name || u.hostname,
@@ -2067,7 +2070,7 @@
         const c = cardCache.get(u.href);
         if (c) return insert(u, a, p, c);
         lookup(u).catch(() =&gt; ({})).then(d =&gt; {
-          cardCache.set(u.href, d);
+          if (d.title || navigator.onLine) cardCache.set(u.href, d);
           insert(u, a, p, d);
         });
       };
@@ -2099,6 +2102,7 @@
   //&lt;![CDATA[
   (() =&gt; {
     const PER = 12;
+    const BATCH = 150;
     const esc = s =&gt; String(s).replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({ '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;', "'": '&amp;#39;' })[c]);
 
     const cards = document.querySelector('.js-feed-cards');
@@ -2108,10 +2112,10 @@
 
     const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 
-    const label = (m =&gt; m ? decodeURIComponent(m[1]) : '')(location.pathname.match(/^\/search\/label\/([^/]+)/));
+    const label = (m =&gt; { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
     const query = new URLSearchParams(location.search).get('q') || '';
     const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
-    const feedURL = (n, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1, ...(query &amp;&amp; { q: query }), ...more });
+    const feedURL = (start, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': query ? BATCH : PER, 'start-index': start, ...(query &amp;&amp; { q: query }), ...more });
 
     const zone = archiveMatch
       ? fetch(HOME + 'feeds/posts/summary?alt=json&amp;max-results=0')
@@ -2139,17 +2143,36 @@
       return fetch(url);
     };
 
+    const readFeed = async start =&gt; {
+      const r = await request(feedURL(start, archiveRange(await zone)));
+      if (!r.ok) throw new Error(`feed ${r.status}`);
+      const { feed } = await r.json();
+      return { entries: feed.entry || [], total: +feed['openSearch$totalResults'].$t };
+    };
+    const MAX_READS = 5;
+    const searchAll = async () =&gt; {
+      const found = [];
+      for (let reads = 0; reads &lt; MAX_READS; reads++) {
+        const { entries, total } = await readFeed(found.length + 1);
+        found.push(...entries);
+        if (!entries.length || (total &lt; BATCH &amp;&amp; entries.length &gt;= total)) return { found, more: false };
+      }
+      return { found, more: true };
+    };
+
+    let searched = null;
     const pageCache = {};
-    const fetchPage = n =&gt; pageCache[n] ??= zone.then(tz =&gt; request(feedURL(n, archiveRange(tz))))
-      .then(r =&gt; { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
-      .catch(e =&gt; { delete pageCache[n]; throw e; });
+    const fetchPage = n =&gt; pageCache[n] ??= (query
+      ? (searched ??= searchAll()).then(({ found, more }) =&gt; ({ entries: found.slice((n - 1) * PER, n * PER), total: found.length, more }))
+      : readFeed((n - 1) * PER + 1)
+    ).catch(e =&gt; { delete pageCache[n]; searched = null; throw e; });
 
     const archiveTitle = () =&gt; {
       const [, y, m] = archiveMatch;
       return m ? `${y}\u5e74${+m}\u6708\u306e\u8a18\u4e8b` : `${y}\u5e74\u306e\u8a18\u4e8b`;
     };
     const title = label ? label : query ? `\u201c${query}\u201d \u306e\u691c\u7d22\u7d50\u679c` : archiveMatch ? archiveTitle() : '';
-    const setHeading = count =&gt; {
+    const setHeading = (count, more) =&gt; {
       if (!heading) return;
       if (!title) { heading.remove(); return; }
       heading.textContent = '';
@@ -2158,7 +2181,7 @@
       heading.append(h);
       if (count != null) {
         const note = document.createElement('p');
-        note.textContent = `${count} \u4ef6`;
+        note.textContent = `${count} \u4ef6${more ? '\u4ee5\u4e0a' : ''}`;
         heading.append(note);
       }
     };
@@ -2171,7 +2194,7 @@
       const date = `${+y}/${+m}/${+d}`;
       const labels = (post.category || []).map(c =&gt; `&lt;a class='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'&gt;${esc(c.term)}&lt;/a&gt;`).join('');
       return `&lt;article class='feed-card panel panel-link'&gt;
-        ${thumb ? `&lt;img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i &lt; 4 ? 'eager' : 'lazy'}' alt=''/&gt;` : ''}
+        ${thumb ? `&lt;img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i &lt; 4 ? 'eager' : 'lazy'}' alt='' onerror='this.remove()'/&gt;` : ''}
         &lt;time class='feed-card-date' datetime='${esc(post.published.$t)}'&gt;${date}&lt;/time&gt;
         &lt;h2 class='feed-card-title'&gt;&lt;a class='panel-stretch' href='${esc(url)}'&gt;${esc(post.title.$t || '\u30bf\u30a4\u30c8\u30eb\u306a\u3057')}&lt;/a&gt;&lt;/h2&gt;
         ${labels ? `&lt;p class='feed-card-labels'&gt;${labels}&lt;/p&gt;` : ''}
@@ -2208,12 +2231,10 @@
       cards.innerHTML = loadingHTML;
       cards.setAttribute('aria-busy', 'true');
       document.documentElement.dataset.listWait = '';
-      fetchPage(n).then(data =&gt; {
+      fetchPage(n).then(({ entries, total, more }) =&gt; {
         if (n !== current) return;
-        const entries = data.feed.entry || [];
-        const total = +data.feed['openSearch$totalResults'].$t;
         const totalPages = Math.ceil(total / PER);
-        setHeading(total);
+        setHeading(total, more);
         cards.innerHTML = entries.length ? entries.map(postCardHTML).join('') : emptyHTML;
         pageNav.innerHTML = pagesHTML(n, totalPages);
         if (n &gt; 1) fetchPage(n - 1).catch(() =&gt; {});
@@ -2289,7 +2310,7 @@
     const fresh = posts =&gt; posts.filter(p =&gt; !shown.has(pathOf(p.link)));
     const render = (p, target) =&gt; {
       shown.add(pathOf(p.link));
-      target.innerHTML = `&lt;a class='side-post media' href='${esc(p.link)}'&gt;${p.thumb ? `&lt;img alt='' class='side-post-image' src='${esc(p.thumb)}'/&gt;` : ''}&lt;span class='media-content'&gt;&lt;span class='clamp-2'&gt;${esc(p.title)}&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;`;
+      target.innerHTML = `&lt;a class='side-post media' href='${esc(p.link)}'&gt;${p.thumb ? `&lt;img alt='' class='side-post-image' src='${esc(p.thumb)}' onerror='this.remove()'/&gt;` : ''}&lt;span class='media-content'&gt;&lt;span class='clamp-2'&gt;${esc(p.title)}&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;`;
     };
 
     const recentPosts = randomSlot ? feed('') : null;

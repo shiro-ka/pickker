@@ -1,5 +1,6 @@
 (() => {
   const PER = 12;
+  const BATCH = 150;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   const cards = document.querySelector('.js-feed-cards');
@@ -9,10 +10,10 @@
 
   const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 
-  const label = (m => m ? decodeURIComponent(m[1]) : '')(location.pathname.match(/^\/search\/label\/([^/]+)/));
+  const label = (m => { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
   const query = new URLSearchParams(location.search).get('q') || '';
   const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
-  const feedURL = (n, more = {}) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1, ...(query && { q: query }), ...more });
+  const feedURL = (start, more = {}) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': query ? BATCH : PER, 'start-index': start, ...(query && { q: query }), ...more });
 
   const zone = archiveMatch
     ? fetch(HOME + 'feeds/posts/summary?alt=json&max-results=0')
@@ -40,17 +41,36 @@
     return fetch(url);
   };
 
+  const readFeed = async start => {
+    const r = await request(feedURL(start, archiveRange(await zone)));
+    if (!r.ok) throw new Error(`feed ${r.status}`);
+    const { feed } = await r.json();
+    return { entries: feed.entry || [], total: +feed['openSearch$totalResults'].$t };
+  };
+  const MAX_READS = 5;
+  const searchAll = async () => {
+    const found = [];
+    for (let reads = 0; reads < MAX_READS; reads++) {
+      const { entries, total } = await readFeed(found.length + 1);
+      found.push(...entries);
+      if (!entries.length || (total < BATCH && entries.length >= total)) return { found, more: false };
+    }
+    return { found, more: true };
+  };
+
+  let searched = null;
   const pageCache = {};
-  const fetchPage = n => pageCache[n] ??= zone.then(tz => request(feedURL(n, archiveRange(tz))))
-    .then(r => { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
-    .catch(e => { delete pageCache[n]; throw e; });
+  const fetchPage = n => pageCache[n] ??= (query
+    ? (searched ??= searchAll()).then(({ found, more }) => ({ entries: found.slice((n - 1) * PER, n * PER), total: found.length, more }))
+    : readFeed((n - 1) * PER + 1)
+  ).catch(e => { delete pageCache[n]; searched = null; throw e; });
 
   const archiveTitle = () => {
     const [, y, m] = archiveMatch;
     return m ? `${y}年${+m}月の記事` : `${y}年の記事`;
   };
   const title = label ? label : query ? `“${query}” の検索結果` : archiveMatch ? archiveTitle() : '';
-  const setHeading = count => {
+  const setHeading = (count, more) => {
     if (!heading) return;
     if (!title) { heading.remove(); return; }
     heading.textContent = '';
@@ -59,7 +79,7 @@
     heading.append(h);
     if (count != null) {
       const note = document.createElement('p');
-      note.textContent = `${count} 件`;
+      note.textContent = `${count} 件${more ? '以上' : ''}`;
       heading.append(note);
     }
   };
@@ -72,7 +92,7 @@
     const date = `${+y}/${+m}/${+d}`;
     const labels = (post.category || []).map(c => `<a class='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card panel panel-link'>
-      ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt=''/>` : ''}
+      ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt='' onerror='this.remove()'/>` : ''}
       <time class='feed-card-date' datetime='${esc(post.published.$t)}'>${date}</time>
       <h2 class='feed-card-title'><a class='panel-stretch' href='${esc(url)}'>${esc(post.title.$t || 'タイトルなし')}</a></h2>
       ${labels ? `<p class='feed-card-labels'>${labels}</p>` : ''}
@@ -109,12 +129,10 @@
     cards.innerHTML = loadingHTML;
     cards.setAttribute('aria-busy', 'true');
     document.documentElement.dataset.listWait = '';
-    fetchPage(n).then(data => {
+    fetchPage(n).then(({ entries, total, more }) => {
       if (n !== current) return;
-      const entries = data.feed.entry || [];
-      const total = +data.feed['openSearch$totalResults'].$t;
       const totalPages = Math.ceil(total / PER);
-      setHeading(total);
+      setHeading(total, more);
       cards.innerHTML = entries.length ? entries.map(postCardHTML).join('') : emptyHTML;
       pageNav.innerHTML = pagesHTML(n, totalPages);
       if (n > 1) fetchPage(n - 1).catch(() => {});
