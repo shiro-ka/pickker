@@ -21,6 +21,30 @@ const readAsset = (dir, name) => {
   if (/<\/(script|style)/i.test(s)) throw new Error(`${dir + name} に </script か </style がある (埋め込むとそこで切れる)`);
   return s;
 };
+const SHARED = ['app.js', 'feed.js', 'related.js'];
+const SHARED_MARK = /^[ \t]*\/\/@@(css|suisou|end)[ \t]*$/;
+const splitShared = (name, target) => {
+  let mode = null;
+  const out = readFileSync(at('shared/' + name), 'utf8').split(/(?<=\n)/).filter((line, i) => {
+    const m = line.replace(/\n$/, '').match(SHARED_MARK);
+    if (!m) return mode === null || mode === target;
+    if ((m[1] === 'end') === (mode === null)) throw new Error(`shared/${name}:${i + 1} の //@@${m[1]} の対応が取れていない`);
+    mode = m[1] === 'end' ? null : m[1];
+    return false;
+  });
+  if (mode !== null) throw new Error(`shared/${name} の //@@${mode} が閉じていない`);
+  return out.join('');
+};
+const sharedOutputs = Object.fromEntries(SHARED.flatMap(name => [['src/' + name, splitShared(name, 'css')], ['suisou/' + name, splitShared(name, 'suisou')]]));
+for (const [file, js] of Object.entries(sharedOutputs)) {
+  if (existsSync(at(file)) && readFileSync(at(file), 'utf8') === js) continue;
+  if (CHECK) {
+    console.error(`✗ ${file} が shared/ と一致しない。shared/ を直して node tools/build.mjs で作り直すこと。`);
+    process.exit(1);
+  }
+  writeFileSync(at(file), js);
+  console.log(`✓ ${file} を shared/ から生成`);
+}
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const asciiJS = s => s.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const asciiCSS = (s, name) => {
