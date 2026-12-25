@@ -23,6 +23,9 @@
     <meta content='website' property='og:type'/>
   </b:if>
   <meta expr:content='data:blog.title' property='og:site_name'/>
+  <b:if cond='data:view.isMultipleItems and !data:view.isError'>
+    @@INLINE:early.js@@
+  </b:if>
   &lt;style&gt;&lt;!--/*<b:skin><![CDATA[*/]]></b:skin>
   <!--@@css-->
   <link href='https://fonts.googleapis.com' rel='preconnect'/>
@@ -275,7 +278,7 @@
       <nav aria-label='サイドメニュー' class='side-nav drawer dock js-side-nav' id='side-nav' popover=''>
       <!--@@end-->
       <!--@@suisou-->
-      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
+      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-layout='stack gap-3' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
       <!--@@end-->
         <b:if cond='data:view.isPost or data:view.isPage'>
           <!--@@css-->

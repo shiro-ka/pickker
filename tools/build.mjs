@@ -26,7 +26,7 @@ const readAsset = (dir, name) => {
   if (/<\/(script|style)/i.test(s)) throw new Error(`${dir + name} に </script か </style がある (埋め込むとそこで切れる)`);
   return s;
 };
-const SHARED = ['theme.xml', 'app.js', 'feed.js', 'related.js'];
+const SHARED = ['theme.xml', 'app.js', 'early.js', 'feed.js', 'related.js'];
 const SHARED_MARK = /^[ \t]*(?:\/\/@@(css|suisou|end)|<!--@@(css|suisou|end)-->)[ \t]*$/;
 const COMMON = Object.fromEntries(readFileSync(at('shared/common.js'), 'utf8').split('\n').filter(Boolean).map(line => {
   const m = line.match(/^const (\w+) = /);
@@ -91,6 +91,7 @@ const asciiCSS = (s, name) => {
 const indented = (s, indent) => esc(s.replace(/\n+$/, '')).split('\n').map(l => l ? indent + l : '').join('\n');
 
 const MARKER = /^([ \t]*)@@(STYLE|SCRIPT):([\w./-]+)@@[ \t]*$/gm;
+const INLINE = /^([ \t]*)@@INLINE:([\w./-]+)@@[ \t]*$/gm;
 const assetsOf = dir => [...read(dir, 'theme.xml').matchAll(MARKER)].map(m => m[3]);
 
 const versionOf = files => createHash('sha256').update(files.map(([name, s]) => name + '\0' + s).join('\0')).digest('hex').slice(0, 10);
@@ -128,7 +129,9 @@ const render = {
 };
 
 const build = (dir, mode) => {
-  const xml = read(dir, 'theme.xml').replace(MARKER, (_, indent, kind, name) => render[mode][kind](dir, indent, name));
+  const xml = read(dir, 'theme.xml')
+    .replace(INLINE, (_, indent, name) => render.inline.SCRIPT(dir, indent, name))
+    .replace(MARKER, (_, indent, kind, name) => render[mode][kind](dir, indent, name));
   if (/@@[A-Z]+:/.test(xml)) throw new Error('展開されなかった @@…@@ がある (1行に単独で書くこと)');
   return xml;
 };

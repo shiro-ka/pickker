@@ -29,11 +29,6 @@
 }
 
 .side-nav :is(.section, .widget) { display: contents; }
-.side-nav:popover-open {
-  display: flex;
-  flex-direction: column;
-  gap: var(--suisou-space-3);
-}
 .side-toc {
   display: flex;
   flex-direction: column;
@@ -55,15 +50,13 @@
 @media (width >= 1024px) {
   .site-body { grid-template-columns: minmax(0, 1fr) var(--pickker-side); }
   .side-nav[popover]:not(:popover-open) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--suisou-space-3);
     top: var(--suisou-space-3);
     max-height: calc(100dvh - var(--suisou-space-3) * 2);
   }
 }
 @media (width < 1024px) {
   .site-body { align-content: start; }
+  :root[data-list-wait] :is(.side-popular, .site-footer) { display: none; }
   .site-header {
     position: sticky;
     top: 0;

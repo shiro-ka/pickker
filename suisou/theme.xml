@@ -13,6 +13,9 @@
     <meta content='website' property='og:type'/>
   </b:if>
   <meta expr:content='data:blog.title' property='og:site_name'/>
+  <b:if cond='data:view.isMultipleItems and !data:view.isError'>
+    @@INLINE:early.js@@
+  </b:if>
   &lt;style&gt;&lt;!--/*<b:skin><![CDATA[*/]]></b:skin>
   <link as='style' href='https://suisou.pages.dev/v3/suisou.css' rel='preload'/>
   <link href='https://suisou.pages.dev/fonts/font-aq-ui/font-aq-ui.css' rel='stylesheet'/>
@@ -153,7 +156,7 @@
           </b:includable>
         </b:widget>
       </b:section>
-      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
+      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-layout='stack gap-3' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc js-side-toc' data-suisou-tray=''>
             <h2 class='side-heading' data-suisou='mb-2' data-suisou-text='fs-14 fw-700'>目次</h2>

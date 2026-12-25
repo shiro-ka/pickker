@@ -115,6 +115,7 @@ body {
 }
 @media (width < 1024px) {
   .site-body { align-content: start; }
+  :root[data-list-wait] :is(.side-popular, .site-footer) { display: none; }
   .site-header {
     position: sticky;
     top: 0;

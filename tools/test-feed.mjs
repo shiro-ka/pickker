@@ -23,7 +23,7 @@ const FEED = {
 
 const unescape = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
 
-function run(dir, url, feed = FEED, fetchImpl = null) {
+function run(dir, url, feed = FEED, fetchImpl = null, early = false) {
   const u = new URL(url);
   const requested = [];
   const el = () => {
@@ -49,15 +49,17 @@ function run(dir, url, feed = FEED, fetchImpl = null) {
     location: { pathname: u.pathname, search: u.search, origin: u.origin, href: url },
     history: { pushState() {}, replaceState() {} },
     fetch: f => (requested.push(f), fetchImpl ? fetchImpl(f) : Promise.resolve({ ok: true, json: () => Promise.resolve(feed) })),
-    URL, URLSearchParams, Date, Math, console,
+    URL, URLSearchParams, Date, Math, console, setTimeout: (f, ms) => setTimeout(f, ms).unref(),
     scrollTo() {}, addEventListener() {},
   };
+  sandbox.window = sandbox;
   vm.createContext(sandbox);
+  if (early) vm.runInContext(read(dir, 'early.js'), sandbox);
   vm.runInContext(read(dir, 'feed.js'), sandbox);
 
   const wait = (ms = 10) => new Promise(r => setTimeout(r, ms));
   return new Promise(r => setTimeout(() => r({
-    nodes, requested, wait,
+    nodes, requested, wait, waiting: 'listWait' in sandbox.document.documentElement.dataset,
     feed: decodeURIComponent(requested.find(f => f.includes('start-index')) || ''),
     heading: nodes['.js-feed-heading'].kids.map(k => k.textContent).join(' / '),
     pages: [...nodes['.js-feed-pages'].innerHTML.matchAll(/href='([^']*)'/g)].map(m => unescape(m[1])),
@@ -105,6 +107,16 @@ for (const dir of ['src', 'suisou']) {
     const got = await run(dir, url);
     for (const k of Object.keys(want)) check(`${dir} ${label} の ${k}`, got[k], want[k]);
   }
+  for (const [label, url, want] of cases) {
+    const got = await run(dir, url, FEED, null, true);
+    for (const k of Object.keys(want)) check(`${dir} 先に読む ${label} の ${k}`, got[k], want[k]);
+    check(`${dir} 先に読む ${label} で同じ URL を2回読まない`, got.requested.length, new Set(got.requested.map(String)).size);
+  }
+  for (const [why, first] of [['500', () => Promise.resolve({ ok: false, status: 500 })], ['通信の失敗', () => Promise.reject(new Error('x'))]]) {
+    let n = 0;
+    const again = await run(dir, 'https://example.com/', FEED, () => ++n === 1 ? first() : Promise.resolve({ ok: true, json: () => Promise.resolve(FEED) }), true);
+    check(`${dir} 先に読んで${why}なら読み直す`, [again.requested[0] === again.requested[1], again.cards.includes('テスト記事')], [true, true]);
+  }
   const quote = await run(dir, "https://example.com/search/x'a='1'", { feed: { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], category: [{ term: "Tom's" }] }] } });
   check(`${dir} パスの ' がページ送りの属性から出ない`, quote.pages.length > 0 && quote.pages.every(h => h.startsWith("/search/x'a='1'")), true);
   const home = await run(dir, 'https://example.com/');
@@ -114,6 +126,7 @@ for (const dir of ['src', 'suisou']) {
 
   let calls = 0;
   const flaky = await run(dir, 'https://example.com/', FEED, () => ++calls === 1 ? Promise.resolve({ ok: false, status: 500 }) : Promise.resolve({ ok: true, json: () => Promise.resolve(FEED) }));
+  check(`${dir} 失敗のあとも、隠したサイドを戻す`, flaky.waiting, false);
   check(`${dir} 失敗のときは読み込めなかったと出す`, flaky.nodes['.js-feed-cards'].innerHTML.includes('js-feed-retry'), true);
   flaky.nodes['.js-feed-cards'].ls.click({ target: { closest: s => s === '.js-feed-retry' ? {} : null } });
   await flaky.wait();

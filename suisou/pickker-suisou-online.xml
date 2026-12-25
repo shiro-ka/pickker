@@ -13,6 +13,28 @@
     <meta content='website' property='og:type'/>
   </b:if>
   <meta expr:content='data:blog.title' property='og:site_name'/>
+  <b:if cond='data:view.isMultipleItems and !data:view.isError'>
+    <script>
+    //&lt;![CDATA[
+    (() =&gt; {
+      const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
+      const PER = 12;
+      const label = (m =&gt; m ? decodeURIComponent(m[1]) : '')(location.pathname.match(/^\/search\/label\/([^/]+)/));
+      const query = new URLSearchParams(location.search).get('q') || '';
+      const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
+      const pageOf = s =&gt; { const n = Number(s); return Number.isInteger(n) &amp;&amp; n &gt;= 1 ? n : 1; };
+      const cur = pageOf(new URLSearchParams(location.search).get('page'));
+      const feedURL = (n, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1, ...(query &amp;&amp; { q: query }), ...more });
+      const { dataset } = document.documentElement;
+      dataset.listWait = '';
+      setTimeout(() =&gt; delete dataset.listWait, 5000);
+      if (archiveMatch) return;
+      const url = feedURL(cur);
+      window.pickkerEarlyFeed = { url, response: fetch(url).catch(() =&gt; null) };
+    })();
+    //]]&gt;
+    </script>
+  </b:if>
   &lt;style&gt;&lt;!--/*<b:skin><![CDATA[*/]]></b:skin>
   <link as='style' href='https://suisou.pages.dev/v3/suisou.css' rel='preload'/>
   <link href='https://suisou.pages.dev/fonts/font-aq-ui/font-aq-ui.css' rel='stylesheet'/>
@@ -24,7 +46,7 @@
     <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
     <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   </b:if>
-  <link href='https://pickker.shiro-ka.workers.dev/6e23e647db/style.css' rel='stylesheet'/>
+  <link href='https://pickker.shiro-ka.workers.dev/b3570f6984/style.css' rel='stylesheet'/>
 &lt;/head&gt;&lt;!--</head>--&gt;
 <body data-suisou='min-screen' data-suisou-body='' data-suisou-layout='stack gap-0'>
   <header class='site-header'>
@@ -153,7 +175,7 @@
           </b:includable>
         </b:widget>
       </b:section>
-      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
+      <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-layout='stack gap-3' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc js-side-toc' data-suisou-tray=''>
             <h2 class='side-heading' data-suisou='mb-2' data-suisou-text='fs-14 fw-700'>目次</h2>
@@ -190,14 +212,14 @@
   </footer>
   <dialog aria-label='画像の拡大' class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
 
-  <script src='https://pickker.shiro-ka.workers.dev/6e23e647db/app.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/b3570f6984/app.js'></script>
 
   <b:if cond='data:view.isMultipleItems'>
-  <script src='https://pickker.shiro-ka.workers.dev/6e23e647db/feed.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/b3570f6984/feed.js'></script>
   </b:if>
 
   <b:if cond='data:view.isPost'>
-  <script src='https://pickker.shiro-ka.workers.dev/6e23e647db/related.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/b3570f6984/related.js'></script>
   </b:if>
 </body>
 </html>

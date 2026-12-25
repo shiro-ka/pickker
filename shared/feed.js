@@ -1,5 +1,5 @@
 (() => {
-  const PER = 12;
+  //@@use PER
   //@@use esc
 
   const cards = document.querySelector('.js-feed-cards');
@@ -9,10 +9,10 @@
 
   //@@use HOME
 
-  const labelMatch = location.pathname.match(/^\/search\/label\/([^/]+)/);
-  const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
-  const label = labelMatch ? decodeURIComponent(labelMatch[1]) : '';
-  const query = new URLSearchParams(location.search).get('q') || '';
+  //@@use label
+  //@@use query
+  //@@use archiveMatch
+  //@@use feedURL
 
   const zone = archiveMatch
     ? fetch(HOME + 'feeds/posts/summary?alt=json&max-results=0')
@@ -21,21 +21,27 @@
       .catch(() => 'Z')
     : Promise.resolve('');
 
-  const feedURL = (n, tz) => {
-    const base = HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '');
-    const params = new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1 });
-    if (query) params.set('q', query);
-    if (archiveMatch) {
-      const [, y, m] = archiveMatch;
-      const day = (y, m) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-01T00:00:00${tz}`;
-      params.set('published-min', m ? day(+y, +m) : day(+y, 1));
-      params.set('published-max', m ? (+m === 12 ? day(+y + 1, 1) : day(+y, +m + 1)) : day(+y + 1, 1));
+  const archiveRange = tz => {
+    if (!archiveMatch) return {};
+    const [, y, m] = archiveMatch;
+    const day = (y, m) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-01T00:00:00${tz}`;
+    return {
+      'published-min': m ? day(+y, +m) : day(+y, 1),
+      'published-max': m ? (+m === 12 ? day(+y + 1, 1) : day(+y, +m + 1)) : day(+y + 1, 1),
+    };
+  };
+  const request = async url => {
+    const early = window.pickkerEarlyFeed;
+    if (early?.url === url) {
+      delete window.pickkerEarlyFeed;
+      const r = await early.response;
+      if (r?.ok) return r;
     }
-    return base + '?' + params;
+    return fetch(url);
   };
 
   const pageCache = {};
-  const fetchPage = n => pageCache[n] ??= zone.then(tz => fetch(feedURL(n, tz)))
+  const fetchPage = n => pageCache[n] ??= zone.then(tz => request(feedURL(n, archiveRange(tz))))
     .then(r => { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
     .catch(e => { delete pageCache[n]; throw e; });
 
@@ -133,6 +139,7 @@
     current = n;
     cards.innerHTML = loadingHTML;
     cards.setAttribute('aria-busy', 'true');
+    document.documentElement.dataset.listWait = '';
     fetchPage(n).then(data => {
       if (n !== current) return;
       const entries = data.feed.entry || [];
@@ -147,7 +154,11 @@
       if (n !== current) return;
       cards.innerHTML = errorHTML;
       pageNav.innerHTML = '';
-    }).finally(() => { if (n === current) cards.removeAttribute('aria-busy'); });
+    }).finally(() => {
+      if (n !== current) return;
+      cards.removeAttribute('aria-busy');
+      delete document.documentElement.dataset.listWait;
+    });
   };
   const go = n => { history.pushState({ page: n }, '', pageURL(n)); loadPage(n); scrollTo(0, 0); };
 
@@ -166,8 +177,8 @@
   });
   addEventListener('popstate', e => { loadPage(e.state?.page || 1); scrollTo(0, 0); });
 
-  const pageOf = s => { const n = Number(s); return Number.isInteger(n) && n >= 1 ? n : 1; };
-  const cur = pageOf(new URLSearchParams(location.search).get('page'));
+  //@@use pageOf
+  //@@use cur
   history.replaceState({ page: cur }, '');
   loadPage(cur);
 })();
