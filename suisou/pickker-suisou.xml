@@ -435,21 +435,26 @@
         return `&lt;img src="${bigImage(url)}" alt="${alt}" loading="lazy"&gt;`;
       });
     const modal = $('.js-image-modal');
+    const zoomable = t =&gt; t.tagName === 'IMG' &amp;&amp; !t.classList.contains('emoji') &amp;&amp; t.closest('.js-post-body') &amp;&amp; !t.closest('a');
     if (modal) {
-      document.addEventListener('click', e =&gt; {
-        const t = e.target;
-        if (t.tagName === 'IMG' &amp;&amp; !t.classList.contains('emoji') &amp;&amp; t.closest('.js-post-body') &amp;&amp; !t.closest('a')) {
-          const img = modal.querySelector('img');
-          img.src = bigImage(t.src);
-          img.alt = t.alt;
-          modal.showModal();
+      const zoom = t =&gt; {
+        const img = modal.querySelector('img');
+        img.src = bigImage(t.src);
+        img.alt = t.alt;
+        modal.showModal();
+      };
+      document.addEventListener('click', e =&gt; { if (zoomable(e.target)) zoom(e.target); });
+      document.addEventListener('keydown', e =&gt; {
+        if ((e.key === 'Enter' || e.key === ' ') &amp;&amp; zoomable(e.target)) {
+          e.preventDefault();
+          zoom(e.target);
         }
       });
       modal.addEventListener('click', e =&gt; { if (e.target === modal) modal.close(); });
     }
 
     document.addEventListener('DOMContentLoaded', () =&gt; {
-      for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, loadLinkCards]) {
+      for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
         try { step(); } catch (e) { console.error(e); }
       }
     });
@@ -696,6 +701,10 @@
       headings.forEach(h =&gt; io.observe(h));
       addEventListener('scrollend', update);
       addEventListener('hashchange', update);
+    }
+
+    function markZoomable() {
+      if (modal) $$('.js-post-body img').forEach(img =&gt; { if (zoomable(img)) img.tabIndex = 0; });
     }
 
     function loadLinkCards() {
