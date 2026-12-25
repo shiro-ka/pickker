@@ -7,4 +7,4 @@ const query = new URLSearchParams(location.search).get('q') || '';
 const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
 const pageOf = s => { const n = Number(s); return Number.isInteger(n) && n >= 1 ? n : 1; };
 const cur = pageOf(new URLSearchParams(location.search).get('page'));
-const feedURL = (n, more = {}, size = query ? BATCH : PER) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': size, 'start-index': (n - 1) * size + 1, ...(query && { q: query }), ...more });
+const feedURL = (start, more = {}) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': query ? BATCH : PER, 'start-index': start, ...(query && { q: query }), ...more });
