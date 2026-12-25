@@ -3,16 +3,21 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, renameSync, readdirSync
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { fromSuisou } from './from-suisou.mjs';
 
 const ONLINE_BASE = 'https://pickker.shiro-ka.workers.dev';
 
 const args = process.argv.slice(2);
-const unknown = args.filter(a => a !== '--check');
+const unknown = args.filter(a => a !== '--check' && a !== '--update-suisou');
 if (unknown.length) {
-  console.error(`✗ 知らない引数: ${unknown.join(' ')} (使えるのは --check だけ)`);
+  console.error(`✗ 知らない引数: ${unknown.join(' ')} (使えるのは --check と --update-suisou だけ)`);
   process.exit(1);
 }
 const CHECK = args.includes('--check');
+const UPDATE_SUISOU = args.includes('--update-suisou');
+const SUISOU_URL = 'https://suisou.pages.dev/v3/suisou.css';
 
 const at = p => fileURLToPath(new URL('../' + p, import.meta.url));
 const read = (dir, name) => readFileSync(at(dir + name), 'utf8');
@@ -36,15 +41,37 @@ const splitShared = (name, target) => {
   if (mode !== null) throw new Error(`shared/${name} の @@${mode} が閉じていない`);
   return out.join('');
 };
-const sharedOutputs = Object.fromEntries(SHARED.flatMap(name => [['src/' + name, splitShared(name, 'css')], ['suisou/' + name, splitShared(name, 'suisou')]]));
-for (const [file, js] of Object.entries(sharedOutputs)) {
-  if (existsSync(at(file)) && readFileSync(at(file), 'utf8') === js) continue;
+const cssFrom = suisou => `@layer base {\n${fromSuisou(suisou)}${readFileSync(at('src/base.css'), 'utf8')}}\n\n${readFileSync(at('src/site.css'), 'utf8')}`;
+const liveSuisou = (() => {
+  try { return execFileSync('curl', ['-sf', '-L', '--max-time', '15', SUISOU_URL], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
+})();
+if (UPDATE_SUISOU) {
+  if (!liveSuisou) throw new Error(`${SUISOU_URL} を取れなかった`);
+  writeFileSync(at('src/suisou.css'), liveSuisou);
+}
+const sharedOutputs = {
+  ...Object.fromEntries(SHARED.flatMap(name => [['src/' + name, splitShared(name, 'css')], ['suisou/' + name, splitShared(name, 'suisou')]])),
+  'src/style.css': cssFrom(readFileSync(at('src/suisou.css'), 'utf8')),
+};
+for (const [file, s] of Object.entries(sharedOutputs)) {
+  if (existsSync(at(file)) && readFileSync(at(file), 'utf8') === s) continue;
   if (CHECK) {
-    console.error(`✗ ${file} が shared/ と一致しない。shared/ を直して node tools/build.mjs で作り直すこと。`);
+    console.error(`✗ ${file} が元と一致しない。shared/ か src/base.css・src/site.css・src/suisou.css を直して node tools/build.mjs で作り直すこと。`);
     process.exit(1);
   }
-  writeFileSync(at(file), js);
-  console.log(`✓ ${file} を shared/ から生成`);
+  writeFileSync(at(file), s);
+  console.log(`✓ ${file} を元から生成`);
+}
+if (liveSuisou === null) console.log(`・${SUISOU_URL} を取れなかったので、Suisou の更新は見ていない`);
+else if (liveSuisou === readFileSync(at('src/suisou.css'), 'utf8')) console.log('✓ src/suisou.css は公開中の Suisou と同じ');
+else {
+  const dir = mkdtempSync(tmpdir() + '/pickker-suisou-');
+  writeFileSync(dir + '/now.css', sharedOutputs['src/style.css']);
+  writeFileSync(dir + '/next.css', cssFrom(liveSuisou));
+  let d = '';
+  try { execFileSync('git', ['diff', '--no-index', '--no-color', '-U1', 'now.css', 'next.css'], { cwd: dir, encoding: 'utf8' }); } catch (e) { d = e.stdout; }
+  rmSync(dir, { recursive: true, force: true });
+  console.log(d ? `! 公開中の Suisou が src/suisou.css より新しい。取り込むと src/style.css はこう変わる (取り込むなら node tools/build.mjs --update-suisou):\n${d}` : '! 公開中の Suisou は src/suisou.css と違うが、src/style.css は変わらない');
 }
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const asciiJS = s => s.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));

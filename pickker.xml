@@ -29,33 +29,48 @@
   <style>
     @layer base {
     :root {
-      color-scheme: dark;
-      --color-bg: oklch(19.50% 0.037 281);
-      --color-panel: oklch(23.50% 0.037 281);
-      --color-item: oklch(29.50% 0.037 281);
-      --color-tint: oklch(34.50% 0.037 281);
-      --color-text: oklch(94.00% 0.025 281);
-      --color-text-control: oklch(86.00% 0.025 281);
-      --color-text-note: oklch(78.00% 0.025 281);
-      --color-text-disabled: oklch(62.00% 0.025 281);
-      --color-accent: oklch(74.00% 0.1159 255);
-      --color-accent-tint: oklch(34.50% 0.0806 255);
+      --color-hover: oklch(55.00% 0.0000 0 / 0.1);
+      --color-line-weak: oklch(100.00% 0.0000 0 / 0.15);
+      --color-line-strong: oklch(100.00% 0.0000 0 / 0.25);
+      --color-field: oklch(100.00% 0.0000 0 / 0.07);
+      --color-backdrop: oklch(0.00% 0.0000 0 / 0.72);
+    }
+    :root {
+      --gray-hue: 281;
+      --gray-chroma: 0.037;
+      --text-chroma: 0.025;
+      --color-bg: oklch(19.50% var(--gray-chroma) var(--gray-hue));
+      --color-panel: oklch(23.50% var(--gray-chroma) var(--gray-hue));
+      --color-item: oklch(29.50% var(--gray-chroma) var(--gray-hue));
+      --color-tint: oklch(34.50% var(--gray-chroma) var(--gray-hue));
+      --color-text: oklch(94.00% var(--text-chroma) var(--gray-hue));
+      --color-text-control: oklch(86.00% var(--text-chroma) var(--gray-hue));
+      --color-text-note: oklch(78.00% var(--text-chroma) var(--gray-hue));
+      --color-text-disabled: oklch(62.00% var(--text-chroma) var(--gray-hue));
       --color-error: oklch(73.00% 0.1580 22);
       --color-warning: oklch(82.00% 0.1592 90);
       --color-success: oklch(76.00% 0.1785 155);
       --color-error-tint: oklch(34.50% 0.0700 15);
       --color-warning-tint: oklch(34.50% 0.0500 90);
       --color-success-tint: oklch(34.50% 0.0500 155);
-      --color-hover: oklch(55.00% 0 0 / 0.1);
-      --color-line-weak: oklch(100.00% 0 0 / 0.15);
-      --color-line-strong: oklch(100.00% 0 0 / 0.25);
-      --color-field: oklch(100.00% 0 0 / 0.07);
-      --color-backdrop: oklch(0.00% 0 0 / 0.72);
-      --fs-12: 0.75rem;   --lh-12: 1rem;
-      --fs-14: 0.875rem;  --lh-14: 1.25rem;
-      --fs-16: 1rem;      --lh-16: 1.5rem;
-      --fs-20: 1.25rem;   --lh-20: 1.75rem;
-      --fs-24: 1.5rem;    --lh-24: 2rem;
+      --color-accent: oklch(74.00% 0.1159 255);
+      --color-accent-tint: oklch(34.50% 0.0806 255);
+    }
+    :root {
+      --fs-12: 0.75rem;
+      --lh-12: 1rem;
+      --fs-14: 0.875rem;
+      --lh-14: 1.25rem;
+      --fs-16: 1rem;
+      --lh-16: 1.5rem;
+      --fs-20: 1.25rem;
+      --lh-20: 1.75rem;
+      --fs-24: 1.5rem;
+      --lh-24: 2rem;
+      --fs-28: 1.75rem;
+      --lh-28: 2.25rem;
+      --fs-32: 2rem;
+      --lh-32: 2.25rem;
       --space-1: 0.25rem;
       --space-2: 0.5rem;
       --space-3: 1rem;
@@ -64,17 +79,1058 @@
       --size-icon: 1.125rem;
       --size-icon-small: 1rem;
       --size-button: 2rem;
-      --size-drawer: 20rem;
       --radius-small: 0.25rem;
       --radius: 0.5rem;
       --radius-pill: 999px;
-      --font: "M PLUS Rounded 1c", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      --font: "Zen Maru Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --duration-fast: 120ms;
       --duration: 200ms;
       --ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+    :root {
+      color-scheme: dark;
+    }
+    :where(body :is(code, kbd, samp, pre)) {
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+    body {
+      font-family: var(--font);
+      font-size: var(--fs-14);
+      line-height: calc(20 / 14);
+      overflow-wrap: break-word;
+      background: var(--color-bg);
+      color: var(--color-text);
+      accent-color: var(--color-accent);
+      scrollbar-color: var(--color-line-strong) transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :where(:root:has(&gt; body), body, body *) {
+      scrollbar-width: thin;
+    }
+    :where(:root:has(&gt; body)) {
       scrollbar-color: var(--color-line-strong) transparent;
     }
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --duration-fast: 0.01ms;
+        --duration: 0.01ms;
+      }
+    }
+    :where(body a) {
+      color: inherit;
+      text-decoration: none;
+    }
+    :where(body a:focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    :where(body, body *) {
+      box-sizing: border-box;
+    }
+    :where(body) {
+      margin: 0;
+    }
+    :where(body) :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol, pre) {
+      margin: 0;
+    }
+    :where(body) :where(ul, ol) {
+      padding-inline-start: 0;
+    }
+    :where(body) :where(ul, ol):where(:not(.typeset *)) {
+      list-style: none;
+    }
+    :where(body) :where(img, svg, video, canvas) {
+      display: block;
+      max-width: 100%;
+    }
+    :where(body) :where(img, video) {
+      height: auto;
+    }
+    :where(body) :where(iframe) {
+      max-width: 100%;
+    }
+    :where(body) :where(button, input, textarea) {
+      font: inherit;
+      color: inherit;
+    }
+    .typeset :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, pre, blockquote, table, figure, hr) {
+      margin: 0;
+    }
+    .typeset :where(h1) {
+      font-size: var(--fs-24);
+      line-height: var(--lh-24);
+      font-weight: 700;
+    }
+    .typeset :where(h2) {
+      font-size: var(--fs-20);
+      line-height: var(--lh-20);
+      font-weight: 700;
+    }
+    .typeset :where(h3) {
+      font-size: var(--fs-16);
+      line-height: var(--lh-16);
+      font-weight: 700;
+    }
+    .typeset :where(h4, h5, h6) {
+      font-size: var(--fs-14);
+      line-height: var(--lh-14);
+      font-weight: 700;
+    }
+    .typeset :where(h2, h3, h4, h5, h6) {
+      position: relative;
+      padding-inline-start: calc(var(--space-2) - 2px);
+    }
+    .typeset :where(h2, h3, h4, h5, h6)::before {
+      content: "";
+      position: absolute;
+      top: 0.25em;
+      bottom: 0.25em;
+      inset-inline-start: -6px;
+      translate: 0 0.025em;
+      border-radius: var(--radius-pill);
+    }
+    .typeset :where(h2)::before {
+      width: 4px;
+      background: var(--color-accent);
+    }
+    .typeset :where(h3)::before {
+      top: 0.375em;
+      bottom: 0.375em;
+      width: 5px;
+      border: 1.5px solid var(--color-accent);
+      box-sizing: border-box;
+    }
+    .typeset :where(h4, h5, h6)::before {
+      width: 3px;
+      background: var(--color-text-disabled);
+    }
+    .typeset :where(small) {
+      font-size: var(--fs-12);
+      line-height: calc(var(--lh-12) + 0.25rem);
+    }
+    .typeset :where(strong, b) {
+      font-weight: 700;
+    }
+    .typeset &gt; :where(* + :is(p, ul, ol, dl, pre, blockquote, table, figure, div, section, article, aside, details, img, video, picture, iframe, audio)) {
+      margin-block-start: var(--space-2);
+    }
+    .typeset :where(:is(div:not(.carousel, .media, .media-content, .field, .tag), section, article, li, dd, blockquote) &gt; * + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video, picture, iframe, audio)) {
+      margin-block-start: var(--space-2);
+    }
+    .typeset &gt; :where(* + :is(table, blockquote, pre, figure, img, video, picture, iframe, details), :is(table, blockquote, pre, figure, img, video, picture, iframe, details) + :is(p, ul, ol, dl, pre, blockquote, table, figure, div, section, article, aside, details, img, video, picture, iframe)) {
+      margin-block-start: var(--space-4);
+    }
+    .typeset &gt; :where(* + :is(h1, h2, h3, h4, h5, h6)) {
+      margin-block-start: var(--space-3);
+    }
+    .typeset &gt; :where(* + h2) {
+      margin-block-start: var(--space-5);
+    }
+    .typeset &gt; :where(* + h3) {
+      margin-block-start: var(--space-4);
+    }
+    .typeset &gt; :where(:is(h1, h2, h3, h4, h5, h6) + h3) {
+      margin-block-start: var(--space-3);
+    }
+    .typeset &gt; :where(h2 + :is(h2, p, ul, ol, dl, pre, blockquote, table, figure, div, section, article, aside, details, img, video, picture, iframe, audio)) {
+      margin-block-start: var(--space-3);
+    }
+    .typeset :where(hr) {
+      border: 0;
+      border-top: 1px var(--bd-style, solid) var(--color-line-weak);
+    }
+    .typeset &gt; :where(hr), .typeset &gt; :where(hr + :is(h2, h3, p, ul, ol, dl, pre, blockquote, table, figure, div, section, article, aside, details, img, video, picture, iframe, audio)) {
+      margin-block-start: var(--space-3);
+    }
+    .typeset :where(:is(img, video):not(:is(.media, .media-content, .media-tail, .field, .tag, .notice), :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; *, :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; picture &gt; *)) {
+      display: block;
+      max-width: min(100%, 40rem);
+      height: auto;
+      max-height: min(30rem, 50svh);
+      margin-inline: auto;
+      border-radius: var(--radius);
+    }
+    .typeset :where(:is(img, video):not(:is(.media, .media-content, .media-tail, .field, .tag, .notice), :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; *, :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; picture &gt; *, p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; *, p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; a &gt; *)) {
+      width: auto;
+    }
+    .typeset :where(p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img)) :where(img:not(:is(.media, .media-content, .media-tail, .field, .tag, .notice))) {
+      display: inline;
+      margin-inline: 0;
+    }
+    .typeset :where(figure:has(&gt; :is(img, video) ~ :is(img, video))) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+      align-items: center;
+    }
+    @media (width &gt;= 768px) {
+      .typeset :where(figure:has(&gt; :nth-child(3 of :is(img, video)))) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .typeset :where(figure:has(&gt; :nth-child(4 of :is(img, video)))) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .typeset :where(figure:not(:has(&gt; pre)) &gt; figcaption) {
+      margin-block-start: var(--space-2);
+      text-align: center;
+      font-size: var(--fs-12);
+      line-height: calc(var(--lh-12) + 0.25rem);
+      color: var(--color-text-note);
+    }
+    .typeset :where(figure:has(&gt; :is(img, video) ~ :is(img, video)) &gt; figcaption) {
+      grid-column: 1 / -1;
+      margin-block-start: 0;
+    }
+    .typeset :where(dt) {
+      color: var(--color-text-note);
+      font-weight: 700;
+    }
+    .typeset :where(dd) {
+      margin-block-start: var(--space-1);
+      padding-inline-start: var(--space-4);
+    }
+    .typeset :where(dd + dt, dl &gt; div + div) {
+      margin-block-start: var(--space-3);
+    }
+    .typeset :where(blockquote) {
+      position: relative;
+      border: 1px var(--bd-style, solid) var(--color-line-weak);
+      border-radius: var(--radius);
+      padding-block: var(--space-2);
+      padding-inline: calc(var(--space-2) * 2 + 1em) var(--space-3);
+      color: var(--color-text-note);
+    }
+    .typeset :where(blockquote)::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: var(--space-2);
+      top: calc(var(--space-2) + (1lh - 1em) / 2);
+      width: 1em;
+      height: 1em;
+      background: var(--color-accent);
+      mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Ccircle cx="7" cy="15.5" r="3.2" fill="black" stroke="none"/%3E%3Cpath d="M4 15.5C4 10.5 6 7.5 9.5 6.5"/%3E%3Ccircle cx="17" cy="15.5" r="3.2" fill="black" stroke="none"/%3E%3Cpath d="M14 15.5C14 10.5 16 7.5 19.5 6.5"/%3E%3C/svg%3E') center / contain no-repeat;
+    }
+    .typeset :where(blockquote) :where(p) + :where(p) {
+      margin-block-start: var(--space-2);
+    }
+    .typeset :where(ul, ol) {
+      padding-inline-start: var(--space-4);
+    }
+    .typeset :where(ul, ol) :where(li)::marker {
+      color: var(--color-text-note);
+    }
+    .typeset :where(ul, ol) :where(li) + :where(li) {
+      margin-block-start: var(--space-1);
+    }
+    .typeset :where(ul, ol) :where(ul, ol) {
+      margin-block-start: var(--space-1);
+    }
+    .typeset :where(code) {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--color-item);
+      border-radius: var(--radius-small);
+      padding: 0 var(--space-1);
+    }
+    .typeset :where(:not(pre) &gt; code) {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      vertical-align: bottom;
+    }
+    .typeset :where(table) :where(code) {
+      white-space: nowrap;
+    }
+    .typeset :where(pre) {
+      font-family: var(--font-mono);
+      font-size: var(--fs-12);
+      line-height: var(--lh-14);
+      padding: var(--space-2);
+      border: 1px var(--bd-style, solid) var(--color-line-weak);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    .typeset :where(pre)::before, .typeset :where(figure:has(&gt; pre) &gt; figcaption)::before {
+      content: "";
+      width: var(--fs-14);
+      background: var(--color-accent);
+      mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M7.5 4H7.0a2.5 2.5 0 0 0-2.5 2.5V9.5L1.5 12.0l3.0 2.5V17.5a2.5 2.5 0 0 0 2.5 2.5H7.5M16.5 4H17.0a2.5 2.5 0 0 1 2.5 2.5V9.5L22.5 12.0l-3.0 2.5V17.5a2.5 2.5 0 0 1-2.5 2.5H16.5"/%3E%3Ccircle cx="12.6" cy="8.5" r="1.9" fill="black" stroke="none"/%3E%3Ccircle cx="11.2" cy="15" r="1.3" fill="black" stroke="none"/%3E%3C/svg%3E') left center / var(--fs-14) no-repeat;
+    }
+    .typeset :where(pre)::before {
+      display: block;
+      position: sticky;
+      inset-inline-start: 0;
+      height: 1lh;
+      margin-block-end: var(--space-1);
+    }
+    .typeset :where(figure:has(&gt; pre)) {
+      border: 1px var(--bd-style, solid) var(--color-line-weak);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .typeset :where(figure:has(&gt; pre) &gt; figcaption) {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-1) var(--space-2);
+      border-bottom: 1px var(--bd-style, solid) var(--color-line-weak);
+      font-size: var(--fs-12);
+      line-height: var(--lh-12);
+      color: var(--color-text-note);
+    }
+    .typeset :where(figure:has(&gt; pre) &gt; figcaption)::before {
+      height: var(--fs-14);
+      flex: none;
+    }
+    .typeset :where(figure &gt; pre ~ figcaption) {
+      border-bottom: 0;
+      border-top: 1px var(--bd-style, solid) var(--color-line-weak);
+    }
+    .typeset :where(figure:has(&gt; pre) &gt; pre) {
+      border: 0;
+      border-radius: 0;
+    }
+    .typeset :where(figure:has(&gt; figcaption) &gt; pre)::before {
+      content: none;
+    }
+    .typeset :where(details) {
+      border: 1px var(--bd-style, solid) var(--color-line-weak);
+      border-radius: var(--radius);
+    }
+    .typeset :where(details &gt; summary) {
+      display: block;
+      position: relative;
+      padding-block: var(--space-2);
+      padding-inline: calc(var(--space-3) + var(--fs-14) + var(--space-2)) var(--space-3);
+      list-style: none;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      border-radius: calc(var(--radius) - 1px);
+      transition: background-color var(--duration-fast) var(--ease);
+    }
+    .typeset :where(details &gt; summary):hover {
+      background-color: var(--color-hover);
+    }
+    .typeset :where(details &gt; summary):focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    .typeset :where(details &gt; summary)::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: var(--space-3);
+      top: calc(var(--space-2) + (1lh - var(--fs-14)) / 2);
+      width: var(--fs-14);
+      height: var(--fs-14);
+      background: var(--color-accent);
+      mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m9 5 7 7-7 7"/%3E%3C/svg%3E') center / contain no-repeat;
+      transition: rotate var(--duration-fast) var(--ease);
+    }
+    .typeset :where(details[open] &gt; summary) {
+      border-bottom: 1px var(--bd-style, solid) var(--color-line-weak);
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    .typeset :where(details[open] &gt; summary)::before {
+      rotate: 90deg;
+    }
+    .typeset :where(details[open])::details-content {
+      padding: var(--space-2) var(--space-3);
+      animation: details-open var(--duration) var(--ease);
+    }
+    .typeset :where(details &gt; :not(summary)) {
+      margin-block: 0;
+    }
+    .typeset :where(details &gt; :not(summary) + :not(summary)) {
+      margin-block-start: var(--space-2);
+    }
+    @keyframes details-open {
+      from {
+        opacity: 0;
+        translate: 0 -0.25rem;
+      }
+    }
+    @media (forced-colors: active) {
+      .typeset :where(blockquote, pre, figure:has(&gt; pre) &gt; figcaption, details &gt; summary)::before {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+    .typeset :where(pre) :where(code) {
+      font-size: inherit;
+      white-space: inherit;
+      background: none;
+      padding: 0;
+    }
+    .typeset :where(a:any-link:not(:is(.panel, .panel-link, .drawer), :is(.media, .media-content, .media-tail, .field, .tag, .notice), .button)) {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      transition: color var(--duration-fast) var(--ease);
+    }
+    .typeset :where(a:any-link:not(:is(.panel, .panel-link, .drawer), :is(.media, .media-content, .media-tail, .field, .tag, .notice), .button):hover) {
+      color: var(--color-accent);
+    }
+    .typeset :where(table) {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--fs-12);
+      line-height: calc(var(--lh-12) + 0.25rem);
+    }
+    .typeset :where(table) :where(th, td) {
+      vertical-align: top;
+      padding: var(--space-1) var(--space-2);
+    }
+    .typeset :where(table) :where(:is(tbody, tfoot) &gt; tr + tr, :is(tbody, tfoot) + :is(tbody, tfoot) &gt; tr:first-child) &gt; :where(th, td) {
+      border-top: 1px var(--bd-style, solid) var(--color-line-weak);
+    }
+    .typeset :where(table) :where(th) {
+      color: var(--color-text-note);
+      font-weight: 700;
+    }
+    .typeset :where(table) :where(th:not([align])) {
+      text-align: start;
+    }
+    .typeset :where(table) :where(thead th) {
+      background: var(--color-item);
+    }
+    .typeset :where(table) :where(thead th:first-child) {
+      border-start-start-radius: var(--radius);
+    }
+    .typeset :where(table) :where(thead th:last-child) {
+      border-start-end-radius: var(--radius);
+    }
+    :where(body button, .button) {
+      padding: calc((var(--size-button) - 1lh) / 2 - 1px) var(--space-2);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--color-text-control);
+      border: 1px var(--bd-style, solid) transparent;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background-color var(--duration-fast) var(--ease),
+                  color            var(--duration-fast) var(--ease),
+                  border-color     var(--duration-fast) var(--ease);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+    .button {
+      text-decoration: none;
+    }
+    :where(body button, .button):hover {
+      background-image: linear-gradient(var(--color-hover), var(--color-hover));
+      color: var(--color-text);
+    }
+    :where(body button, .button):active {
+      background: var(--color-tint);
+    }
+    :where(body button, .button):focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    :where(body button, .button) &gt; svg {
+      width: var(--size-icon);
+      height: var(--size-icon);
+      margin-block: calc((1lh - var(--size-icon)) / 2);
+      flex: none;
+    }
+    .button-outline {
+      border-color: var(--color-line-strong);
+    }
+    :where(body button, .button)[aria-current]:where(:not([aria-current="false"])), :where(body a:is(:is(.media, .media-content, .media-tail, .field, .tag, .notice), .panel-link))[aria-current]:where(:not([aria-current="false"])) {
+      background: var(--color-tint);
+      color: var(--color-text);
+    }
+    :where(body button, .button):is([aria-current]:not([aria-current="false"])):where(:hover) {
+      background-image: linear-gradient(var(--color-hover), var(--color-hover));
+    }
+    .button-icon {
+      padding-inline: calc((var(--size-button) - var(--size-icon)) / 2 - 1px);
+    }
+    @media (forced-colors: active) {
+      :where(body button, .button)[aria-current]:where(:not([aria-current="false"])), :where(body a:is(:is(.media, .media-content, .media-tail, .field, .tag, .notice), .panel-link))[aria-current]:where(:not([aria-current="false"])) {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
+      }
+    }
+    @property --size-drawer {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --size-dialog {
+      syntax: "*";
+      inherits: false;
+    }
+    :is(.panel, .panel-link) {
+      border: 1px var(--bd-style, solid) var(--color-line-weak);
+      border-radius: var(--radius);
+      padding: var(--space-2);
+    }
+    :where(.panel, .panel-link) {
+      background: var(--color-panel);
+    }
+    :where(a.panel-link) {
+      display: block;
+    }
+    :where(button:is(.panel, .panel-link, .drawer)) {
+      text-align: start;
+    }
+    .panel-link {
+      text-decoration: none;
+    }
+    .panel-link:hover {
+      background-image: linear-gradient(var(--color-hover), var(--color-hover));
+    }
+    :where(.panel-link:has(.panel-stretch)) {
+      position: relative;
+    }
+    .panel-link .panel-stretch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    :where(.panel-link:has(.panel-stretch) :is(a, button, input, textarea, summary, label):not(.panel-stretch)) {
+      position: relative;
+      z-index: 1;
+    }
+    .panel-link:has(:is(a, button, input, textarea, summary, label):not(.panel-stretch):hover) {
+      background-image: none;
+    }
+    .panel-link:has(.panel-stretch:focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    .panel-link .panel-stretch:focus-visible {
+      outline: none;
+    }
+    :where(:is(.panel, .panel-link):has(&gt; .panel-bleed)) {
+      overflow: clip;
+    }
+    :where(:is(dialog, [popover]):is(.panel, .panel-link):has(&gt; .panel-bleed)) {
+      overflow: hidden auto;
+    }
+    :is(.panel, .panel-link) &gt; .panel-bleed {
+      inline-size: calc(100% + 2 * var(--space-2));
+      max-inline-size: none;
+      max-block-size: none;
+      margin-inline: calc(-1 * var(--space-2));
+      border-radius: 0;
+    }
+    :is(.panel, .panel-link) &gt; .panel-bleed:first-child {
+      margin-block-start: calc(-1 * var(--space-2));
+    }
+    :is(.panel, .panel-link) &gt; .panel-bleed:last-child {
+      margin-block-end: calc(-1 * var(--space-2));
+    }
+    :is(.panel, .panel-link) &gt; .panel-bleed:first-child:not(:last-child) {
+      margin-block-end: var(--space-2);
+    }
+    :is(.panel, .panel-link) &gt; .panel-bleed:last-child:not(:first-child) {
+      margin-block-start: var(--space-2);
+    }
+    :where(dialog, [popover]):is(.panel, .panel-link, .drawer) {
+      color: var(--color-text);
+    }
+    :where(dialog):is(.panel, .panel-link, .drawer) {
+      width: min(100vw - 2 * var(--space-3), var(--size-dialog, 28rem));
+      opacity: 0;
+      transition: opacity var(--duration) var(--ease),
+                  display var(--duration) allow-discrete,
+                  overlay var(--duration) allow-discrete;
+    }
+    :where(dialog):is(.panel, .panel-link, .drawer):where(:popover-open, [open]) {
+      opacity: 1;
+    }
+    @starting-style {
+      :where(dialog):is(.panel, .panel-link, .drawer):where(:popover-open, [open]) {
+        opacity: 0;
+      }
+    }
+    :is(:where(dialog):is(.panel, .panel-link, .drawer), :where([popover]).drawer)::backdrop {
+      background: var(--color-backdrop);
+      opacity: 0;
+      transition: opacity var(--duration-fast) var(--ease),
+                  display var(--duration-fast) allow-discrete,
+                  overlay var(--duration-fast) allow-discrete;
+    }
+    :is(:where(dialog):is(.panel, .panel-link, .drawer):where(:popover-open, [open]), :where([popover]).drawer:where(:popover-open))::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      :is(:where(dialog):is(.panel, .panel-link, .drawer):where(:popover-open, [open]), :where([popover]).drawer:where(:popover-open))::backdrop {
+        opacity: 0;
+      }
+    }
+    :where([popover]).drawer {
+      position: fixed;
+      margin: 0;
+      background: var(--color-panel);
+      border: 0;
+      padding: var(--space-2);
+      translate: var(--drawer-hidden);
+      transition: translate var(--duration) var(--ease),
+                  display var(--duration) allow-discrete,
+                  overlay var(--duration) allow-discrete;
+    }
+    :where([popover]).drawer {
+      --drawer-hidden: 100% 0;
+      inset: 0 0 0 auto;
+      width: min(var(--size-drawer, 20rem), 90vw);
+      height: 100dvh;
+      max-height: none;
+      border-left: 1px var(--bd-style, solid) var(--color-line-strong);
+    }
+    :where([popover]).drawer:popover-open {
+      translate: 0 0;
+    }
+    @starting-style {
+      :where([popover]).drawer:popover-open {
+        translate: var(--drawer-hidden);
+      }
+    }
+    @media (width &gt;= 1024px) {
+      :where([popover].drawer.dock) {
+        display: block;
+      }
+      :where([popover]).drawer.dock:not(:popover-open) {
+        position: sticky;
+        inset: auto;
+        top: 0;
+        translate: none;
+        width: auto;
+        max-width: none;
+        height: auto;
+        max-height: 100dvh;
+        overflow: auto;
+        background: transparent;
+        border: 0;
+        transition: none;
+      }
+      :where([popover].drawer:not(:popover-open)).dock {
+        padding: 0;
+      }
+    }
+    :where(body:has([popover].drawer:popover-open)) {
+      pointer-events: none;
+    }
+    :where(body:has([popover].drawer:popover-open) :is([popover]:popover-open, dialog[open])) {
+      pointer-events: auto;
+    }
+    :where(body :is(input:not([type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"]), textarea)) {
+      padding: calc((var(--size-button) - 1lh) / 2 - 1px) var(--space-2);
+      border-radius: var(--radius);
+      background: var(--color-field);
+      color: var(--color-text);
+      border: 1px var(--bd-style, solid) var(--color-line-strong);
+      transition: border-color var(--duration-fast) var(--ease);
+      max-width: 100%;
+    }
+    :where(body :is(input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]))) {
+      padding-block: 0;
+      block-size: var(--size-button);
+    }
+    :where(body :is(input, textarea))::placeholder {
+      color: var(--color-text-disabled);
+    }
+    :where(body :is(input, textarea)):focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    :is(.media, .media-content, .media-tail, .field, .tag, .notice) {
+      text-decoration: none;
+    }
+    .media {
+      display: flex;
+      gap: var(--space-2);
+      align-items: flex-start;
+    }
+    :where(button.media) {
+      justify-content: flex-start;
+      text-align: start;
+    }
+    .media-content {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .media-tail {
+      flex: none;
+    }
+    .media-content :where(header) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2);
+    }
+    :where(.media-content header &gt; :first-child) {
+      font-size: var(--fs-14);
+      line-height: var(--lh-14);
+      font-weight: 700;
+    }
+    :where(.media-content header &gt; :not(:first-child)) {
+      font-size: var(--fs-12);
+      line-height: var(--lh-12);
+      color: var(--color-text-note);
+    }
+    :where(a, button).media .media-content &gt; :where(:first-child) {
+      transition: color var(--duration-fast) var(--ease);
+    }
+    :where(a, button).media:where(:hover) .media-content &gt; :where(:first-child) {
+      color: var(--color-accent);
+    }
+    .field {
+      display: flex;
+      align-items: stretch;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--color-field);
+      border: 1px var(--bd-style, solid) var(--color-line-strong);
+      transition: border-color var(--duration-fast) var(--ease);
+    }
+    .field &gt; :where(input, textarea) {
+      block-size: auto;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .field &gt; :where(input, textarea):focus-visible {
+      outline: none;
+    }
+    .field:has(&gt; :is(input, textarea):focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    .field &gt; :where(button, .button) {
+      border: 0;
+      border-radius: 0;
+    }
+    .field &gt; :where(button):focus-visible {
+      outline-offset: -2px;
+    }
+    .field &gt; :where(span) {
+      align-self: center;
+      padding-inline-start: var(--space-2);
+      color: var(--color-text-note);
+      white-space: nowrap;
+    }
+    .field &gt; :where(span:last-child) {
+      padding-inline-end: var(--space-2);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--fs-12);
+      line-height: var(--lh-12);
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-pill);
+      border: 1px var(--bd-style, solid) var(--color-line-weak);
+      transition: background-color var(--duration-fast) var(--ease),
+                  color var(--duration-fast) var(--ease),
+                  border-color var(--duration-fast) var(--ease);
+    }
+    :where(.tag) {
+      color: var(--color-text-note);
+      background: transparent;
+    }
+    .tag:where(a, button):where(:hover) {
+      background-image: linear-gradient(var(--color-hover), var(--color-hover));
+    }
+    .tag &gt; svg {
+      width: var(--size-icon-small);
+      height: var(--size-icon-small);
+      margin-block: 0;
+      flex: none;
+    }
+    .notice {
+      border: 1px var(--bd-style, solid) var(--color-line-weak);
+      border-radius: var(--radius);
+      padding: var(--space-2) var(--space-3);
+    }
+    :where(.notice) {
+      background: var(--color-item);
+      color: var(--color-text);
+    }
+    :where(a, button).notice:hover {
+      background-image: linear-gradient(var(--color-hover), var(--color-hover));
+    }
+    @property --size-spinner {
+      syntax: "*";
+      inherits: false;
+    }
+    @keyframes loading-bubbles {
+      from {
+        background-position:
+          10% 0,
+          45% calc(var(--size-spinner, 2rem) * -0.605),
+          75% calc(var(--size-spinner, 2rem) * -0.175),
+          100% calc(var(--size-spinner, 2rem) * -1.04);
+      }
+      to {
+        background-position:
+          10% calc(var(--size-spinner, 2rem) * -0.9),
+          45% calc(var(--size-spinner, 2rem) * -1.705),
+          75% calc(var(--size-spinner, 2rem) * -0.875),
+          100% calc(var(--size-spinner, 2rem) * -2.34);
+      }
+    }
+    @keyframes loading-pulse {
+      50% {
+        opacity: 0.35;
+      }
+    }
+    :where(body progress:indeterminate) {
+      color: var(--color-accent);
+      appearance: none;
+      display: inline-block;
+      vertical-align: middle;
+      flex: none;
+      print-color-adjust: exact;
+      width: var(--size-spinner, 2rem);
+      height: var(--size-spinner, 2rem);
+      border: 0;
+      border-radius: var(--radius-pill);
+      background-color: transparent;
+      background-image:
+        radial-gradient(circle, currentColor calc(var(--size-spinner, 2rem) * 0.07), transparent calc(var(--size-spinner, 2rem) * 0.07 + 0.5px)),
+        radial-gradient(circle, transparent calc(var(--size-spinner, 2rem) * 0.06), currentColor calc(var(--size-spinner, 2rem) * 0.06 + 0.5px) calc(var(--size-spinner, 2rem) * 0.1), transparent calc(var(--size-spinner, 2rem) * 0.1 + 0.5px)),
+        radial-gradient(circle, currentColor calc(var(--size-spinner, 2rem) * 0.05), transparent calc(var(--size-spinner, 2rem) * 0.05 + 0.5px)),
+        radial-gradient(circle, transparent calc(var(--size-spinner, 2rem) * 0.04), currentColor calc(var(--size-spinner, 2rem) * 0.04 + 0.5px) calc(var(--size-spinner, 2rem) * 0.07), transparent calc(var(--size-spinner, 2rem) * 0.07 + 0.5px));
+      background-repeat: repeat-y;
+      background-size:
+        calc(var(--size-spinner, 2rem) * 0.3) calc(var(--size-spinner, 2rem) * 0.9),
+        calc(var(--size-spinner, 2rem) * 0.35) calc(var(--size-spinner, 2rem) * 1.1),
+        calc(var(--size-spinner, 2rem) * 0.25) calc(var(--size-spinner, 2rem) * 0.7),
+        calc(var(--size-spinner, 2rem) * 0.3) calc(var(--size-spinner, 2rem) * 1.3);
+      background-position:
+        10% 0,
+        45% calc(var(--size-spinner, 2rem) * -0.605),
+        75% calc(var(--size-spinner, 2rem) * -0.175),
+        100% calc(var(--size-spinner, 2rem) * -1.04);
+      mask-image: radial-gradient(closest-side, black 55%, transparent);
+      animation: loading-bubbles 4s linear infinite;
+    }
+    :where(body progress:indeterminate)::-webkit-progress-bar {
+      background: transparent;
+    }
+    :where(body progress:indeterminate)::-moz-progress-bar {
+      background: transparent;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :where(body progress:indeterminate) {
+        animation: loading-pulse 1.6s ease-in-out infinite;
+      }
+    }
+    @media (forced-colors: active) {
+      :where(body progress) {
+        color: Highlight;
+      }
+      :where(body progress:indeterminate) {
+        forced-color-adjust: none;
+        --color-line-weak: GrayText;
+      }
+    }
+    .carousel:has(&gt; :is(img, video) ~ :is(img, video)) {
+      container-type: inline-size;
+      inline-size: 100%;
+      display: grid;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: auto;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+    }
+    .carousel:has(&gt; :is(img, video) ~ :is(img, video)):focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    .carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :is(img, video) {
+      grid-row: 1;
+      width: auto;
+      height: auto;
+      max-width: 80cqi;
+      max-height: min(30rem, 50svh);
+      margin: 0;
+      scroll-snap-align: center;
+    }
+    .carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :is(img, video) ~ :is(img, video) {
+      margin-inline-start: var(--space-2);
+    }
+    .carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :nth-child(1 of :is(img, video)) {
+      margin-inline-start: 50cqi;
+    }
+    .carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :nth-last-child(1 of :is(img, video)) {
+      margin-inline-end: 50cqi;
+    }
+    .carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; figcaption {
+      grid-row: 2;
+      grid-column: 1;
+      justify-self: center;
+      width: 100cqi;
+      margin-inline: -25cqi -75cqi;
+    }
+    @property --type-size {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --type-lh {
+      syntax: "*";
+      inherits: false;
+    }
+    :where(svg:is(.typeset, .toc, .clamp-2)) {
+      display: inline-block;
+      vertical-align: -0.125em;
+      width: 1em;
+      height: 1em;
+      flex: none;
+    }
+    :where(.typeset) {
+      --type-size: var(--fs-14);
+      --type-lh: var(--lh-14);
+    }
+    .clamp-2 {
+      min-width: 0;
+      flex-shrink: 1;
+      overflow: clip;
+      overflow-clip-margin: content-box;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+    .typeset {
+      font-size: var(--type-size);
+      line-height: var(--type-lh);
+    }
+    .typeset {
+      line-height: calc(var(--type-lh) + 0.25rem);
+    }
+    .toc {
+      font-size: var(--fs-14);
+      line-height: var(--lh-14);
+    }
+    .toc:where(ul), .toc :where(ul) {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .toc :where(li) {
+      position: relative;
+      margin: 0;
+      padding-inline-start: 1.25rem;
+    }
+    .toc :where(li li li) {
+      font-size: var(--fs-12);
+      line-height: var(--lh-12);
+    }
+    .toc :where(li) &gt; :where(a, span) {
+      display: block;
+      padding-block: calc((var(--size-button) - 1lh) / 2);
+      color: var(--color-text-note);
+      text-decoration: none;
+    }
+    .toc :where(li li li) &gt; :where(a, span) {
+      padding-block: calc((var(--size-button) - var(--space-1) - 1lh) / 2);
+    }
+    .toc :where(li) &gt; :where(a):hover {
+      color: var(--color-text);
+    }
+    .toc :where(li) &gt; :where(a)[aria-current]:not([aria-current="false"]) {
+      color: var(--color-accent);
+    }
+    .toc :where(li:not(li li))::before, .toc :where(li li:not(li li li))::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0.25rem;
+      top: calc((var(--size-button) - 0.5rem) / 2);
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: var(--radius-pill);
+      box-sizing: border-box;
+    }
+    .toc :where(li:not(li li))::before {
+      background: var(--color-line-strong);
+    }
+    .toc :where(li li:not(li li li))::before {
+      inset-inline-start: 0.3125rem;
+      top: calc((var(--size-button) - 0.375rem) / 2);
+      width: 0.375rem;
+      height: 0.375rem;
+      border: 1.5px solid var(--color-line-strong);
+    }
+    .toc :where(li:not(li li)):has(&gt; a[aria-current]:not([aria-current="false"]))::before {
+      background: var(--color-accent);
+    }
+    .toc :where(li li:not(li li li)):has(&gt; a[aria-current]:not([aria-current="false"]))::before {
+      border-color: var(--color-accent);
+    }
+    .toc :where(li:not(li li)):not(:last-child)::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: calc(0.5rem - 1px);
+      top: calc((var(--size-button) + 0.5rem) / 2 + 0.25rem);
+      bottom: calc(0.25rem - (var(--size-button) - 0.5rem) / 2);
+      width: 2px;
+      border-radius: var(--radius-pill);
+      background: var(--color-line-weak);
+    }
+    @media (forced-colors: active) {
+      .toc :where(li:not(li li))::before {
+        border: 0.25rem solid;
+      }
+      .toc :where(li:not(li li)):not(:last-child)::after {
+        border-inline-start: 2px solid;
+      }
+      .toc :where(li) &gt; :where(a)[aria-current]:not([aria-current="false"]) {
+        font-weight: 700;
+        text-decoration: underline;
+      }
+    }
+    @property --bd-style {
+      syntax: "*";
+      inherits: false;
+    }
+    .container {
+      width: 100%;
+      margin-inline: auto;
+    }
+    .container {
+      max-width: 80rem;
+    }
+    [hidden]:where(body *, body):where(:not([hidden="until-found"])) {
+      display: none;
+    }
+    dialog:where(body *):not([open], :popover-open) {
+      display: none;
+    }
+    [popover]:where(body *):not(:popover-open):not(.drawer:is(.dock)) {
+      display: none;
+    }
+    @media (width &lt;  1024px) {
+      [popover].drawer.dock:not(:popover-open) {
+        display: none;
+      }
+    }
+    :root { --font: "M PLUS Rounded 1c", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; }
     :root[data-theme="light"] {
       color-scheme: light;
       --color-bg: oklch(97.00% 0.005 264);
@@ -99,670 +1155,9 @@
       --color-field: oklch(100.00% 0 0 / 0.8);
       --color-backdrop: oklch(20.00% 0.020 264 / 0.4);
     }
-    @media (prefers-reduced-motion: reduce) {
-      :root {
-        --duration-fast: 0.01ms;
-        --duration: 0.01ms;
-      }
-    }
-    :where(:root, body, body *) { scrollbar-width: thin; }
-    :where(*, *::before, *::after) { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--font);
-      font-size: var(--fs-14);
-      line-height: var(--lh-14);
-      background: var(--color-bg);
-      color: var(--color-text);
-      accent-color: var(--color-accent);
-      overflow-wrap: break-word;
-    }
-    :where(body :is(code, kbd, samp, pre)) { overflow-wrap: anywhere; }
-    :where(body) :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol, pre) { margin: 0; }
-    :where(body) :where(ul, ol) { padding-inline-start: 0; }
-    :where(body) :where(img, svg, video, canvas) {
-      display: block;
-      max-width: 100%;
-    }
-    :where(body) :where(button, input, textarea, select) {
-      font: inherit;
-      color: inherit;
-    }
-    :where(a) {
-      color: inherit;
-      text-decoration: none;
-    }
-    :where(a:focus-visible) {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
-    }
-    [hidden]:where(:not([hidden="until-found"])) { display: none; }
-    dialog:not([open]) { display: none; }
-    [popover]:not(:popover-open):not(.drawer.dock) { display: none; }
-    @media (width &lt; 1024px) {
-      [popover].drawer.dock:not(:popover-open) { display: none; }
-    }
-
-    .container {
-      width: 100%;
-      max-width: 80rem;
-      margin-inline: auto;
-    }
-    .clamp-2 {
-      min-width: 0;
-      overflow: clip;
-      overflow-clip-margin: content-box;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-    }
-
-    .typeset {
-      font-size: var(--fs-14);
-      line-height: calc(var(--lh-14) + 0.25rem);
-    }
-    .typeset :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, pre, blockquote, table, figure, hr) { margin: 0; }
-    .typeset :where(h1) { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: 700; }
-    .typeset :where(h2) { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: 700; }
-    .typeset :where(h3) { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: 700; }
-    .typeset :where(h4, h5, h6) { font-size: var(--fs-14); line-height: var(--lh-14); font-weight: 700; }
-    .typeset :where(h2, h3, h4, h5, h6) { position: relative; padding-inline-start: calc(4px + var(--space-2) - 6px); }
-    .typeset :where(h2, h3, h4, h5, h6)::before {
-      content: "";
-      position: absolute;
-      top: 0.25em;
-      bottom: 0.25em;
-      inset-inline-start: -6px;
-      translate: 0 0.025em;
-      border-radius: var(--radius-pill);
-    }
-    .typeset :where(h2)::before { width: 4px; background: var(--color-accent); }
-    .typeset :where(h3)::before { top: 0.375em; bottom: 0.375em; width: 5px; border: 1.5px solid var(--color-accent); box-sizing: border-box; }
-    .typeset :where(h4, h5, h6)::before { width: 3px; background: var(--color-text-disabled); }
-    .typeset :where(small) { font-size: var(--fs-12); line-height: calc(var(--lh-12) + 0.25rem); }
-    .typeset :where(strong, b) { font-weight: 700; }
-    .typeset &gt; :where(* + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-2); }
-    .typeset :where(:is(.notice, li, dd, blockquote) &gt; * + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-2); }
-    .typeset &gt; :where(* + :is(table, blockquote, pre, figure, img, video, details), :is(table, blockquote, pre, figure, img, video, details) + :is(p, ul, ol, dl, pre, blockquote, table, figure, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-4); }
-    .typeset &gt; :where(* + :is(h1, h2, h3, h4, h5, h6)) { margin-block-start: var(--space-3); }
-    .typeset &gt; :where(* + h2) { margin-block-start: var(--space-5); }
-    .typeset &gt; :where(* + h3) { margin-block-start: var(--space-4); }
-    .typeset &gt; :where(:is(h1, h2, h3, h4, h5, h6) + h3) { margin-block-start: var(--space-3); }
-    .typeset &gt; :where(h2 + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-3); }
-    .typeset :where(hr) {
-      border: 0;
-      border-top: 1px solid var(--color-line-weak);
-    }
-    .typeset &gt; :where(hr),
-    .typeset &gt; :where(hr + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-3); }
-    .typeset :where(img, video) {
-      display: block;
-      max-width: min(100%, 40rem);
-      height: auto;
-      max-height: min(30rem, 50svh);
-      margin-inline: auto;
-      border-radius: var(--radius);
-    }
-    .typeset :where(:is(img, video):not(p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; *, p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; a &gt; *)) { width: auto; }
-    .typeset :where(p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img)) :where(img) {
-      display: inline;
-      margin-inline: 0;
-    }
-    .typeset :where(figure:not(:has(&gt; pre)) &gt; figcaption) {
-      margin-block-start: var(--space-2);
-      text-align: center;
-      font-size: var(--fs-12);
-      line-height: calc(var(--lh-12) + 0.25rem);
-      color: var(--color-text-note);
-    }
-    .typeset :where(figure:has(&gt; :is(img, video) ~ :is(img, video))) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-2);
-      align-items: center;
-    }
-    @media (width &gt;= 768px) {
-      .typeset :where(figure:has(&gt; :nth-child(3 of :is(img, video)))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .typeset :where(figure:has(&gt; :nth-child(4 of :is(img, video)))) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    .typeset :where(figure:has(&gt; :is(img, video) ~ :is(img, video)) &gt; figcaption) {
-      grid-column: 1 / -1;
-      margin-block-start: 0;
-    }
-    .typeset :where(figure.carousel:has(&gt; :is(img, video) ~ :is(img, video))) {
-      container-type: inline-size;
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: auto;
-      gap: 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-    }
-    .typeset :where(figure.carousel:has(&gt; :is(img, video) ~ :is(img, video))):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-    .typeset :where(figure.carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :is(img, video)) {
-      grid-row: 1;
-      width: auto;
-      height: auto;
-      max-width: 80cqi;
-      max-height: min(30rem, 50svh);
-      margin: 0;
-      scroll-snap-align: center;
-    }
-    .typeset :where(figure.carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :is(img, video) ~ :is(img, video)) { margin-inline-start: var(--space-2); }
-    .typeset :where(figure.carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :nth-child(1 of :is(img, video))) { margin-inline-start: 50cqi; }
-    .typeset :where(figure.carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; :nth-last-child(1 of :is(img, video))) { margin-inline-end: 50cqi; }
-    .typeset :where(figure.carousel:has(&gt; :is(img, video) ~ :is(img, video)) &gt; figcaption) {
-      grid-row: 2;
-      grid-column: 1;
-      justify-self: center;
-      width: 100cqi;
-      margin-inline: -50cqi;
-      translate: 25cqi 0;
-    }
-    .typeset :where(dt) { color: var(--color-text-note); font-weight: 700; }
-    .typeset :where(dd) { margin-block-start: var(--space-1); padding-inline-start: var(--space-4); }
-    .typeset :where(dd + dt) { margin-block-start: var(--space-3); }
-    .typeset :where(blockquote) {
-      position: relative;
-      border: 1px solid var(--color-line-weak);
-      border-radius: var(--radius);
-      padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-2) * 2 + 1em);
-      color: var(--color-text-note);
-    }
-    .typeset :where(blockquote)::before {
-      content: "";
-      position: absolute;
-      inset-inline-start: var(--space-2);
-      top: calc(var(--space-2) + (1lh - 1em) / 2);
-      width: 1em;
-      height: 1em;
-      background: var(--color-accent);
-      mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Ccircle cx="7" cy="15.5" r="3.2" fill="black" stroke="none"/%3E%3Cpath d="M4 15.5C4 10.5 6 7.5 9.5 6.5"/%3E%3Ccircle cx="17" cy="15.5" r="3.2" fill="black" stroke="none"/%3E%3Cpath d="M14 15.5C14 10.5 16 7.5 19.5 6.5"/%3E%3C/svg%3E') center / contain no-repeat;
-    }
-    .typeset :where(blockquote) :where(p) + :where(p) { margin-block-start: var(--space-2); }
-    .typeset :where(ul, ol) { padding-inline-start: var(--space-4); }
-    .typeset :where(ul, ol) :where(li)::marker { color: var(--color-text-note); }
-    .typeset :where(ul, ol) :where(li) + :where(li) { margin-block-start: var(--space-1); }
-    .typeset :where(ul, ol) :where(ul, ol) { margin-block-start: var(--space-1); }
-    .typeset :where(code) {
-      font-family: var(--font-mono);
-      font-size: 0.9em;
-      background: var(--color-item);
-      border-radius: var(--radius-small);
-      padding: 0 var(--space-1);
-    }
-    .typeset :where(:not(pre) &gt; code) {
-      display: inline-block;
-      max-width: 100%;
-      overflow-wrap: break-word;
-      vertical-align: bottom;
-    }
-    .typeset :where(table) :where(code) { white-space: nowrap; }
-    .typeset :where(pre) {
-      font-family: var(--font-mono);
-      font-size: var(--fs-12);
-      line-height: var(--lh-14);
-      padding: var(--space-2);
-      border: 1px solid var(--color-line-weak);
-      border-radius: var(--radius);
-      overflow-x: auto;
-    }
-    .typeset :where(pre)::before,
-    .typeset :where(figure:has(&gt; pre) &gt; figcaption)::before {
-      content: "";
-      width: var(--fs-14);
-      background: var(--color-accent);
-      mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M7.5 4H7.0a2.5 2.5 0 0 0-2.5 2.5V9.5L1.5 12.0l3.0 2.5V17.5a2.5 2.5 0 0 0 2.5 2.5H7.5M16.5 4H17.0a2.5 2.5 0 0 1 2.5 2.5V9.5L22.5 12.0l-3.0 2.5V17.5a2.5 2.5 0 0 1-2.5 2.5H16.5"/%3E%3Ccircle cx="12.6" cy="8.5" r="1.9" fill="black" stroke="none"/%3E%3Ccircle cx="11.2" cy="15" r="1.3" fill="black" stroke="none"/%3E%3C/svg%3E') left center / var(--fs-14) no-repeat;
-    }
-    .typeset :where(pre)::before {
-      display: block;
-      position: sticky;
-      inset-inline-start: 0;
-      height: 1lh;
-      margin-block-end: var(--space-1);
-    }
-    .typeset :where(figure:has(&gt; pre)) {
-      border: 1px solid var(--color-line-weak);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-    .typeset :where(figure:has(&gt; pre) &gt; figcaption) {
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-      padding: var(--space-1) var(--space-2);
-      border-bottom: 1px solid var(--color-line-weak);
-      font-size: var(--fs-12);
-      line-height: var(--lh-12);
-      color: var(--color-text-note);
-    }
-    .typeset :where(figure:has(&gt; pre) &gt; figcaption)::before { height: var(--fs-14); flex: none; }
-    .typeset :where(figure:has(&gt; pre) &gt; pre) { border: 0; border-radius: 0; }
-    .typeset :where(figure:has(&gt; figcaption) &gt; pre)::before { content: none; }
-    .typeset :where(details) {
-      border: 1px solid var(--color-line-weak);
-      border-radius: var(--radius);
-    }
-    .typeset :where(details &gt; summary) {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
-      list-style: none;
-      font-weight: 700;
-      cursor: pointer;
-      -webkit-user-select: none;
-      user-select: none;
-      border-radius: calc(var(--radius) - 1px);
-      transition: background-color var(--duration-fast) var(--ease);
-    }
-    .typeset :where(details &gt; summary):hover { background-color: var(--color-hover); }
-    .typeset :where(details &gt; summary):focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
-    }
-    .typeset :where(details &gt; summary)::before {
-      content: "";
-      flex: none;
-      width: var(--fs-14);
-      height: var(--fs-14);
-      background: var(--color-accent);
-      mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m9 5 7 7-7 7"/%3E%3C/svg%3E') center / contain no-repeat;
-      transition: rotate var(--duration-fast) var(--ease);
-    }
-    .typeset :where(details[open] &gt; summary) { border-bottom: 1px solid var(--color-line-weak); border-end-start-radius: 0; border-end-end-radius: 0; }
-    .typeset :where(details[open] &gt; summary)::before { rotate: 90deg; }
-    .typeset :where(details)::details-content { padding-inline: var(--space-3); }
-    .typeset :where(details[open])::details-content { animation: details-open var(--duration) var(--ease); }
-    .typeset :where(details &gt; :not(summary)) { margin-block: var(--space-2); }
-    @keyframes details-open { from { opacity: 0; translate: 0 -0.25rem; } }
-    @media (forced-colors: active) {
-      .typeset :where(blockquote, pre, figure:has(&gt; pre) &gt; figcaption, details &gt; summary)::before { forced-color-adjust: none; background: CanvasText; }
-    }
-    .typeset :where(pre) :where(code) {
-      font-size: inherit;
-      white-space: inherit;
-      background: none;
-      border-radius: 0;
-      padding: 0;
-    }
-    .typeset :where(a) {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.2em;
-      transition: color var(--duration-fast) var(--ease);
-    }
-    .typeset :where(a:hover) { color: var(--color-accent); }
-    .typeset :where(a:has(&gt; img:only-child)) { text-decoration: none; }
-    .typeset :where(table) {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: var(--fs-12);
-      line-height: calc(var(--lh-12) + 0.25rem);
-    }
-    .typeset :where(table) :where(th, td) {
-      text-align: start;
-      vertical-align: top;
-      padding: var(--space-1) var(--space-2);
-      border-bottom: 1px solid var(--color-line-weak);
-    }
-    .typeset :where(table) :where(th) {
-      color: var(--color-text-note);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .typeset :where(table) :where(thead th) {
-      border-bottom: 0;
-      background: var(--color-item);
-    }
-    .typeset :where(table) :where(thead th:first-child) { border-start-start-radius: var(--radius); }
-    .typeset :where(table) :where(thead th:last-child) { border-start-end-radius: var(--radius); }
-    .typeset :where(table) :where(tbody tr:last-child) :where(th, td) { border-bottom: 0; }
-
-    :where(body button, .button) {
-      padding: calc((var(--size-button) - 1lh) / 2 - 1px) var(--space-2);
-      border-radius: var(--radius);
-      background: transparent;
-      color: var(--color-text-control);
-      border: 1px solid transparent;
-      cursor: pointer;
-      -webkit-user-select: none;
-      user-select: none;
-      transition: background-color var(--duration-fast) var(--ease),
-                  color            var(--duration-fast) var(--ease),
-                  border-color     var(--duration-fast) var(--ease);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-    }
-    .button { text-decoration: none; }
-    :where(body button, .button):hover {
-      background: var(--color-hover);
-      color: var(--color-text);
-    }
-    :where(body button, .button):active { background: var(--color-tint); }
-    :where(body button, .button):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-    :where(body button, .button) &gt; svg {
-      width: var(--size-icon);
-      height: var(--size-icon);
-      flex-shrink: 0;
-    }
-    .button-outline { border-color: var(--color-line-strong); }
-    :where(body button, .button)[aria-current]:where(:not([aria-current="false"])) {
-      background: var(--color-tint);
-      color: var(--color-text);
-    }
-    :where(body button, .button)[aria-current]:not([aria-current="false"]):where(:hover) {
-      background-image: linear-gradient(var(--color-hover), var(--color-hover));
-    }
-    .button-icon { padding: calc((var(--size-button) - var(--size-icon)) / 2 - 1px); }
-    @media (forced-colors: active) {
-      :where(body button, .button)[aria-current]:not([aria-current="false"]) {
-        forced-color-adjust: none;
-        background: Highlight;
-        color: HighlightText;
-        border-color: Highlight;
-      }
-    }
-
-    :where(body input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"]), body textarea, body select) {
-      padding: calc((var(--size-button) - 1lh) / 2 - 1px) var(--space-2);
-      border-radius: var(--radius);
-      background: var(--color-field);
-      color: var(--color-text);
-      border: 1px solid var(--color-line-strong);
-      transition: border-color var(--duration-fast) var(--ease);
-    }
-    :where(body :is(input, textarea))::placeholder { color: var(--color-text-disabled); }
-    :where(body :is(input, textarea, select)):focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
-    }
-    .field {
-      display: flex;
-      align-items: stretch;
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--color-field);
-      border: 1px solid var(--color-line-strong);
-      transition: border-color var(--duration-fast) var(--ease);
-    }
-    .field &gt; :where(input, textarea, select) {
-      block-size: auto;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .field &gt; :where(input, textarea, select):focus-visible { outline: none; }
-    .field:has(&gt; :is(input, textarea, select):focus-visible) {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
-    }
-
-    .panel {
-      border: 1px solid var(--color-line-weak);
-      border-radius: var(--radius);
-      padding: var(--space-2);
-      background: var(--color-panel);
-    }
-    :where(a.panel-link) { display: block; }
-    .panel-link:hover { background-image: linear-gradient(var(--color-hover), var(--color-hover)); }
-    :where(.panel-link:has(.panel-stretch)) { position: relative; }
-    .panel-stretch::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
-    :where(.panel-link:has(.panel-stretch) :is(a, button, input, select, textarea, summary, label):not(.panel-stretch)) {
-      position: relative;
-      z-index: 1;
-    }
-    .panel-link:has(:is(a, button, input, select, textarea, summary, label):not(.panel-stretch):hover) { background-image: none; }
-    .panel-link:has(.panel-stretch:focus-visible) {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
-    }
-    .panel-stretch:focus-visible { outline: none; }
-    .panel:has(&gt; .panel-bleed) { overflow: clip; }
-    .panel &gt; .panel-bleed {
-      inline-size: calc(100% + 2 * var(--space-2));
-      max-inline-size: none;
-      margin-inline: calc(-1 * var(--space-2));
-    }
-    .panel &gt; .panel-bleed:first-child { margin-block-start: calc(-1 * var(--space-2)); }
-    .panel &gt; .panel-bleed:last-child { margin-block-end: calc(-1 * var(--space-2)); }
-    .panel &gt; .panel-bleed:first-child:not(:last-child) { margin-block-end: var(--space-2); }
-    .panel &gt; .panel-bleed:last-child:not(:first-child) { margin-block-start: var(--space-2); }
-    :where(dialog).panel::backdrop { background: var(--color-backdrop); }
-    :where(dialog, [popover]):is(.panel, .drawer) { color: var(--color-text); }
-    :where(dialog).panel {
-      opacity: 0;
-      transition: opacity var(--duration) var(--ease),
-                  display var(--duration) allow-discrete,
-                  overlay var(--duration) allow-discrete;
-    }
-    :where(dialog).panel:where([open]) { opacity: 1; }
-    @starting-style {
-      :where(dialog).panel:where([open]) { opacity: 0; }
-    }
-    :where(dialog).panel::backdrop {
-      opacity: 0;
-      transition: opacity var(--duration-fast) var(--ease),
-                  display var(--duration-fast) allow-discrete,
-                  overlay var(--duration-fast) allow-discrete;
-    }
-    :where(dialog).panel:where([open])::backdrop { opacity: 1; }
-    @starting-style {
-      :where(dialog).panel:where([open])::backdrop { opacity: 0; }
-    }
-    :where([popover]).drawer {
-      position: fixed;
-      inset: 0 0 0 auto;
-      width: min(var(--size-drawer), 90vw);
-      height: 100dvh;
-      max-height: none;
-      margin: 0;
-      padding: var(--space-2);
-      background: var(--color-panel);
-      border: 0;
-      border-left: 1px solid var(--color-line-strong);
-      translate: 100% 0;
-      transition: translate var(--duration) var(--ease),
-                  display var(--duration) allow-discrete,
-                  overlay var(--duration) allow-discrete;
-    }
-    :where([popover]).drawer:popover-open { translate: 0 0; }
-    @starting-style {
-      :where([popover]).drawer:popover-open { translate: 100% 0; }
-    }
-    :where([popover]).drawer::backdrop {
-      background: var(--color-backdrop);
-      opacity: 0;
-      transition: opacity var(--duration-fast) var(--ease),
-                  display var(--duration-fast) allow-discrete,
-                  overlay var(--duration-fast) allow-discrete;
-    }
-    :where([popover]).drawer:popover-open::backdrop { opacity: 1; }
-    @starting-style {
-      :where([popover]).drawer:popover-open::backdrop { opacity: 0; }
-    }
-    :where(body:has([popover].drawer:popover-open)) { pointer-events: none; }
-    :where(body:has([popover].drawer:popover-open) [popover]:popover-open) { pointer-events: auto; }
-    @media (width &gt;= 1024px) {
-      :where([popover]).drawer.dock:not(:popover-open) {
-        display: block;
-        position: sticky;
-        inset: auto;
-        top: 0;
-        translate: none;
-        width: auto;
-        max-width: none;
-        height: auto;
-        max-height: 100dvh;
-        overflow: auto;
-        padding: 0;
-        background: transparent;
-        border: 0;
-        transition: none;
-      }
-    }
-
-    .media {
-      display: flex;
-      gap: var(--space-2);
-      align-items: flex-start;
-      text-decoration: none;
-    }
-    .media-content {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-    .media-tail { flex: none; }
-    .media-content :where(header) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: var(--space-2);
-    }
-    :where(.media-content header &gt; :first-child) {
-      font-size: var(--fs-14);
-      line-height: var(--lh-14);
-      font-weight: 700;
-    }
-    :where(.media-content header &gt; :not(:first-child)) {
-      font-size: var(--fs-12);
-      line-height: var(--lh-12);
-      color: var(--color-text-note);
-    }
-    :where(a, button).media .media-content &gt; :where(:first-child) { transition: color var(--duration-fast) var(--ease); }
-    :where(a, button).media:where(:hover) .media-content &gt; :where(:first-child) { color: var(--color-accent); }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-1);
-      font-size: var(--fs-12);
-      line-height: var(--lh-12);
-      padding: 0 var(--space-2);
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--color-line-weak);
-      color: var(--color-text-note);
-      background: transparent;
-      text-decoration: none;
-      transition: background-color var(--duration-fast) var(--ease),
-                  color var(--duration-fast) var(--ease),
-                  border-color var(--duration-fast) var(--ease);
-    }
-    .tag:where(a, button):where(:hover) { background: var(--color-hover); }
-
-    .notice {
-      background: var(--color-item);
-      border: 1px solid var(--color-line-weak);
-      border-radius: var(--radius);
-      padding: var(--space-2) var(--space-3);
-      color: var(--color-text);
-    }
     .notice-error {
       border-color: var(--color-error);
       background: var(--color-error-tint);
-    }
-
-    .toc { font-size: var(--fs-14); line-height: var(--lh-14); }
-    .toc:where(ul), .toc :where(ul) { list-style: none; margin: 0; padding: 0; }
-    .toc :where(li) { position: relative; margin: 0; padding-inline-start: 20px; }
-    .toc :where(li li li) { font-size: var(--fs-12); line-height: var(--lh-12); }
-    .toc :where(li) &gt; :where(a, span) {
-      display: block;
-      padding-block: calc((var(--size-button) - 1lh) / 2);
-      color: var(--color-text-note);
-      text-decoration: none;
-    }
-    .toc :where(li li li) &gt; :where(a, span) { padding-block: calc((var(--size-button) - var(--space-1) - 1lh) / 2); }
-    .toc :where(li) &gt; :where(a):hover { color: var(--color-text); }
-    .toc :where(li) &gt; :where(a)[aria-current]:not([aria-current="false"]) { color: var(--color-accent); }
-    .toc :where(li:not(li li))::before,
-    .toc :where(li li:not(li li li))::before {
-      content: "";
-      position: absolute;
-      inset-inline-start: 4px;
-      top: calc((var(--size-button) - 8px) / 2);
-      width: 8px;
-      height: 8px;
-      border-radius: var(--radius-pill);
-      box-sizing: border-box;
-    }
-    .toc :where(li:not(li li))::before { background: var(--color-line-strong); }
-    .toc :where(li li:not(li li li))::before {
-      inset-inline-start: 5px;
-      top: calc((var(--size-button) - 6px) / 2);
-      width: 6px;
-      height: 6px;
-      border: 1.5px solid var(--color-line-strong);
-    }
-    .toc :where(li:not(li li)):has(&gt; a[aria-current]:not([aria-current="false"]))::before { background: var(--color-accent); }
-    .toc :where(li li:not(li li li)):has(&gt; a[aria-current]:not([aria-current="false"]))::before { border-color: var(--color-accent); }
-    .toc :where(li:not(li li)):not(:last-child)::after {
-      content: "";
-      position: absolute;
-      inset-inline-start: 7px;
-      top: calc((var(--size-button) + 8px) / 2 + 4px);
-      bottom: calc(4px - (var(--size-button) - 8px) / 2);
-      width: 2px;
-      border-radius: var(--radius-pill);
-      background: var(--color-line-weak);
-    }
-
-    @property --size-spinner { syntax: "*"; inherits: false; }
-    @property --loading-t { syntax: "&lt;number&gt;"; inherits: false; initial-value: 0; }
-    @keyframes loading-t { to { --loading-t: 1; } }
-    @keyframes loading-pulse { 50% { opacity: 0.35; } }
-    :where(body progress:indeterminate) {
-      color: var(--color-accent);
-      appearance: none;
-      display: inline-block;
-      vertical-align: middle;
-      flex: none;
-      width: var(--size-spinner, 2rem);
-      height: var(--size-spinner, 2rem);
-      border: 0;
-      border-radius: var(--radius-pill);
-      background-color: transparent;
-      background-image:
-        radial-gradient(circle, currentColor calc(var(--size-spinner, 2rem) * 0.07), transparent calc(var(--size-spinner, 2rem) * 0.07 + 0.5px)),
-        radial-gradient(circle, transparent calc(var(--size-spinner, 2rem) * 0.06), currentColor calc(var(--size-spinner, 2rem) * 0.06 + 0.5px) calc(var(--size-spinner, 2rem) * 0.1), transparent calc(var(--size-spinner, 2rem) * 0.1 + 0.5px)),
-        radial-gradient(circle, currentColor calc(var(--size-spinner, 2rem) * 0.05), transparent calc(var(--size-spinner, 2rem) * 0.05 + 0.5px)),
-        radial-gradient(circle, transparent calc(var(--size-spinner, 2rem) * 0.04), currentColor calc(var(--size-spinner, 2rem) * 0.04 + 0.5px) calc(var(--size-spinner, 2rem) * 0.07), transparent calc(var(--size-spinner, 2rem) * 0.07 + 0.5px));
-      background-repeat: repeat-y;
-      background-size:
-        calc(var(--size-spinner, 2rem) * 0.3) calc(var(--size-spinner, 2rem) * 0.9),
-        calc(var(--size-spinner, 2rem) * 0.35) calc(var(--size-spinner, 2rem) * 1.1),
-        calc(var(--size-spinner, 2rem) * 0.25) calc(var(--size-spinner, 2rem) * 0.7),
-        calc(var(--size-spinner, 2rem) * 0.3) calc(var(--size-spinner, 2rem) * 1.3);
-      background-position:
-        10% calc(var(--size-spinner, 2rem) * -0.9 * (0 + var(--loading-t))),
-        45% calc(var(--size-spinner, 2rem) * -1.1 * (0.55 + var(--loading-t))),
-        75% calc(var(--size-spinner, 2rem) * -0.7 * (0.25 + var(--loading-t))),
-        100% calc(var(--size-spinner, 2rem) * -1.3 * (0.8 + var(--loading-t)));
-      mask-image: radial-gradient(closest-side, black 55%, transparent);
-      animation: loading-t 4s linear infinite;
-    }
-    :where(body progress:indeterminate)::-webkit-progress-bar { background: transparent; }
-    :where(body progress:indeterminate)::-moz-progress-bar { background: transparent; }
-    @media (prefers-reduced-motion: reduce) {
-      :where(body progress:indeterminate) { animation: loading-pulse 1.6s ease-in-out infinite; }
-    }
-    @media (forced-colors: active) {
-      :where(body progress:indeterminate) { color: Highlight; forced-color-adjust: none; }
     }
     }
 
@@ -1037,6 +1432,7 @@
     }
 
     .image-modal {
+      width: fit-content;
       max-width: var(--pickker-zoom-width);
       max-height: var(--pickker-zoom-height);
     }
