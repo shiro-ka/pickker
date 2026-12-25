@@ -78,7 +78,12 @@
       <time data-suisou-text='fs-12' datetime='${esc(post.published.$t)}'>${date}</time>
       <h2 data-suisou-text='fs-16 fw-500'><a href='${esc(url)}' data-suisou-tray='stretch'>${esc(post.title.$t || 'タイトルなし')}</a></h2>
     //@@end
+      //@@css
       ${labels ? `<p class='feed-card-labels'>${labels}</p>` : ''}
+      //@@end
+      //@@suisou
+      ${labels ? `<p class='feed-card-labels' data-suisou-layout='row wrap stretch gap-1'>${labels}</p>` : ''}
+      //@@end
     </article>`;
   };
   const loadingHTML = `<progress class='feed-loading' aria-label='読み込み中'></progress>`;
@@ -87,8 +92,8 @@
   const errorHTML = `<div class='feed-empty panel'><p>記事を読み込めませんでした。</p><button type='button' class='button js-feed-retry'>もう一度読み込む</button></div>`;
   //@@end
   //@@suisou
-  const emptyHTML = `<p class='feed-empty' data-suisou-tray=''>記事が見つかりませんでした。</p>`;
-  const errorHTML = `<div class='feed-empty' data-suisou-tray=''><p>記事を読み込めませんでした。</p><button type='button' data-suisou-button='' class='js-feed-retry'>もう一度読み込む</button></div>`;
+  const emptyHTML = `<p class='feed-empty' data-suisou-layout='stack center' data-suisou-text='center' data-suisou-tray=''>記事が見つかりませんでした。</p>`;
+  const errorHTML = `<div class='feed-empty' data-suisou-layout='stack center' data-suisou-text='center' data-suisou-tray=''><p>記事を読み込めませんでした。</p><button type='button' data-suisou-button='' class='js-feed-retry'>もう一度読み込む</button></div>`;
   //@@end
 
   const pageURL = n => {
@@ -105,7 +110,12 @@
     for (let i = lo; i <= hi; i++) pages.push(i);
     if (hi < total - 1) pages.push(null);
     pages.push(total);
+    //@@css
     return `<ul class='feed-pages-list'>` + pages.map(page =>
+    //@@end
+    //@@suisou
+    return `<ul class='feed-pages-list' data-suisou='mt-3' data-suisou-layout='row wrap stretch middle gap-1'>` + pages.map(page =>
+    //@@end
       page === null ? `<li><span aria-hidden='true'>…</span></li>`
       //@@css
       : page === n  ? `<li><a class='button' href='${esc(pageURL(page))}' aria-current='page'>${page}</a></li>`

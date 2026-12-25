@@ -1211,7 +1211,6 @@ body {
   max-height: 30dvh;
   overflow-y: auto;
 }
-.side-toc + .side-labels { margin-block-start: var(--space-3); }
 .side-popular:not(:has(a)), .side-labels:not(:has(a)) { display: none; }
 .side-label-list,
 .post-labels,

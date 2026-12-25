@@ -69,12 +69,12 @@
       ${thumb ? `<img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt=''/>` : ''}
       <time data-suisou-text='fs-12' datetime='${esc(post.published.$t)}'>${date}</time>
       <h2 data-suisou-text='fs-16 fw-500'><a href='${esc(url)}' data-suisou-tray='stretch'>${esc(post.title.$t || 'タイトルなし')}</a></h2>
-      ${labels ? `<p class='feed-card-labels'>${labels}</p>` : ''}
+      ${labels ? `<p class='feed-card-labels' data-suisou-layout='row wrap stretch gap-1'>${labels}</p>` : ''}
     </article>`;
   };
   const loadingHTML = `<progress class='feed-loading' aria-label='読み込み中'></progress>`;
-  const emptyHTML = `<p class='feed-empty' data-suisou-tray=''>記事が見つかりませんでした。</p>`;
-  const errorHTML = `<div class='feed-empty' data-suisou-tray=''><p>記事を読み込めませんでした。</p><button type='button' data-suisou-button='' class='js-feed-retry'>もう一度読み込む</button></div>`;
+  const emptyHTML = `<p class='feed-empty' data-suisou-layout='stack center' data-suisou-text='center' data-suisou-tray=''>記事が見つかりませんでした。</p>`;
+  const errorHTML = `<div class='feed-empty' data-suisou-layout='stack center' data-suisou-text='center' data-suisou-tray=''><p>記事を読み込めませんでした。</p><button type='button' data-suisou-button='' class='js-feed-retry'>もう一度読み込む</button></div>`;
 
   const pageURL = n => {
     const params = new URLSearchParams(location.search);
@@ -90,7 +90,7 @@
     for (let i = lo; i <= hi; i++) pages.push(i);
     if (hi < total - 1) pages.push(null);
     pages.push(total);
-    return `<ul class='feed-pages-list'>` + pages.map(page =>
+    return `<ul class='feed-pages-list' data-suisou='mt-3' data-suisou-layout='row wrap stretch middle gap-1'>` + pages.map(page =>
       page === null ? `<li><span aria-hidden='true'>…</span></li>`
       : page === n  ? `<li><a data-suisou-button='' href='${esc(pageURL(page))}' aria-current='page'>${page}</a></li>`
       :            `<li><a data-suisou-button='' class='js-feed-page' data-page='${page}' href='${esc(pageURL(page))}'>${page}</a></li>`
