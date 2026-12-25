@@ -56,7 +56,7 @@
     const url = p.link.find(l => l.rel === 'alternate').href;
     const thumb = (p.media$thumbnail?.url || '').replace(/\/s\d+[^/]*\//, '/s0/').replace(/=s\d+\S*$/, '=s0');
     const date = new Date(p.published.$t).toLocaleDateString('ja-JP');
-    const labels = (p.category || []).map(c => `<a data-suisou-item='tag' href='${esc(HOME)}search/label/${encodeURIComponent(c.term)}'>${esc(c.term)}</a>`).join('');
+    const labels = (p.category || []).map(c => `<a data-suisou-item='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card' data-suisou-tray='link' data-suisou-layout='stack gap-1'>
       ${thumb ? `<img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='lazy' alt=''/>` : ''}
       <time data-suisou-text='fs-12'>${date}</time>
@@ -83,8 +83,8 @@
     pages.push(total);
     return `<ul class='feed-pages-list'>` + pages.map(p =>
       p === null ? `<li><span aria-hidden='true'>…</span></li>`
-      : p === n  ? `<li><a data-suisou-button='' href='${pageURL(p)}' aria-current='page'>${p}</a></li>`
-      :            `<li><a data-suisou-button='' class='js-pg' data-page='${p}' href='${pageURL(p)}'>${p}</a></li>`
+      : p === n  ? `<li><a data-suisou-button='' href='${esc(pageURL(p))}' aria-current='page'>${p}</a></li>`
+      :            `<li><a data-suisou-button='' class='js-pg' data-page='${p}' href='${esc(pageURL(p))}'>${p}</a></li>`
     ).join('') + '</ul>';
   };
 

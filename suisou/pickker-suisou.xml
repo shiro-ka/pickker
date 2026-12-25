@@ -783,7 +783,7 @@
       const url = p.link.find(l =&gt; l.rel === 'alternate').href;
       const thumb = (p.media$thumbnail?.url || '').replace(/\/s\d+[^/]*\//, '/s0/').replace(/=s\d+\S*$/, '=s0');
       const date = new Date(p.published.$t).toLocaleDateString('ja-JP');
-      const labels = (p.category || []).map(c =&gt; `&lt;a data-suisou-item='tag' href='${esc(HOME)}search/label/${encodeURIComponent(c.term)}'&gt;${esc(c.term)}&lt;/a&gt;`).join('');
+      const labels = (p.category || []).map(c =&gt; `&lt;a data-suisou-item='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'&gt;${esc(c.term)}&lt;/a&gt;`).join('');
       return `&lt;article class='feed-card' data-suisou-tray='link' data-suisou-layout='stack gap-1'&gt;
         ${thumb ? `&lt;img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='lazy' alt=''/&gt;` : ''}
         &lt;time data-suisou-text='fs-12'&gt;${date}&lt;/time&gt;
@@ -810,8 +810,8 @@
       pages.push(total);
       return `&lt;ul class='feed-pages-list'&gt;` + pages.map(p =&gt;
         p === null ? `&lt;li&gt;&lt;span aria-hidden='true'&gt;\u2026&lt;/span&gt;&lt;/li&gt;`
-        : p === n  ? `&lt;li&gt;&lt;a data-suisou-button='' href='${pageURL(p)}' aria-current='page'&gt;${p}&lt;/a&gt;&lt;/li&gt;`
-        :            `&lt;li&gt;&lt;a data-suisou-button='' class='js-pg' data-page='${p}' href='${pageURL(p)}'&gt;${p}&lt;/a&gt;&lt;/li&gt;`
+        : p === n  ? `&lt;li&gt;&lt;a data-suisou-button='' href='${esc(pageURL(p))}' aria-current='page'&gt;${p}&lt;/a&gt;&lt;/li&gt;`
+        :            `&lt;li&gt;&lt;a data-suisou-button='' class='js-pg' data-page='${p}' href='${esc(pageURL(p))}'&gt;${p}&lt;/a&gt;&lt;/li&gt;`
       ).join('') + '&lt;/ul&gt;';
     };
 

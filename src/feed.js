@@ -56,7 +56,7 @@
     const url = p.link.find(l => l.rel === 'alternate').href;
     const thumb = (p.media$thumbnail?.url || '').replace(/\/s\d+[^/]*\//, '/s0/').replace(/=s\d+\S*$/, '=s0');
     const date = new Date(p.published.$t).toLocaleDateString('ja-JP');
-    const labels = (p.category || []).map(c => `<a class='tag' href='${esc(HOME)}search/label/${encodeURIComponent(c.term)}'>${esc(c.term)}</a>`).join('');
+    const labels = (p.category || []).map(c => `<a class='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card panel panel-link'>
       ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='lazy' alt=''/>` : ''}
       <time class='feed-card-date'>${date}</time>
@@ -83,8 +83,8 @@
     pages.push(total);
     return `<ul class='feed-pages-list'>` + pages.map(p =>
       p === null ? `<li><span aria-hidden='true'>…</span></li>`
-      : p === n  ? `<li><a class='button' href='${pageURL(p)}' aria-current='page'>${p}</a></li>`
-      :            `<li><a class='button js-pg' data-page='${p}' href='${pageURL(p)}'>${p}</a></li>`
+      : p === n  ? `<li><a class='button' href='${esc(pageURL(p))}' aria-current='page'>${p}</a></li>`
+      :            `<li><a class='button js-pg' data-page='${p}' href='${esc(pageURL(p))}'>${p}</a></li>`
     ).join('') + '</ul>';
   };
 
