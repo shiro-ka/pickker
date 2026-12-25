@@ -4,9 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'suisou');
-
-const read = name => readFileSync(join(SRC, name), 'utf8');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (dir, name) => readFileSync(join(ROOT, dir, name), 'utf8');
 
 const FEED = {
   feed: {
@@ -21,7 +20,9 @@ const FEED = {
   },
 };
 
-function run(label, url) {
+const unescape = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
+
+function run(dir, url, feed = FEED) {
   const u = new URL(url);
   const requested = [];
   const el = () => {
@@ -46,29 +47,64 @@ function run(label, url) {
     },
     location: { pathname: u.pathname, search: u.search, origin: u.origin, href: url },
     history: { pushState() {}, replaceState() {} },
-    fetch: f => (requested.push(f), Promise.resolve({ json: () => Promise.resolve(FEED) })),
+    fetch: f => (requested.push(f), Promise.resolve({ ok: true, json: () => Promise.resolve(feed) })),
     URL, URLSearchParams, Date, Math, console,
     scrollTo() {}, addEventListener() {},
   };
   vm.createContext(sandbox);
-  vm.runInContext(read('feed.js'), sandbox);
+  vm.runInContext(read(dir, 'feed.js'), sandbox);
 
-  return new Promise(r => setTimeout(() => {
-    console.log(`\n■ ${label}\n  URL     : ${url}`);
-    console.log(`  feed    : ${decodeURIComponent(requested[0] || '(叩いてない)')}`);
-    const h = nodes['.js-feed-heading'].kids.map(k => k.textContent).join(' / ');
-    console.log(`  見出し  : ${h || '(なし)'}`);
-    const links = [...nodes['.js-feed-pagination'].innerHTML.matchAll(/href='([^']*)'/g)].map(m => m[1]);
-    console.log(`  ページ  : ${links.join(' , ') || '(なし)'}`);
-    r();
-  }, 10));
+  return new Promise(r => setTimeout(() => r({
+    feed: decodeURIComponent(requested[0] || ''),
+    heading: nodes['.js-feed-heading'].kids.map(k => k.textContent).join(' / '),
+    pages: [...nodes['.js-feed-pagination'].innerHTML.matchAll(/href='([^']*)'/g)].map(m => unescape(m[1])),
+    pagHTML: nodes['.js-feed-pagination'].innerHTML,
+    grid: nodes['.js-feed-index'].innerHTML,
+  }), 10));
 }
 
-for (const [label, url] of [
-  ['ホーム', 'https://example.com/'],
-  ['ラベル', 'https://example.com/search/label/Blogger%20Tips'],
-  ['検索', 'https://example.com/search?q=pico'],
-  ['検索の2ページ目', 'https://example.com/search?q=pico&page=3'],
-  ['月アーカイブ', 'https://example.com/2026/04/'],
-  ['年アーカイブ', 'https://example.com/2026/'],
-]) await run(label, url);
+const BASE = 'https://example.com/feeds/posts/summary';
+const Q = 'alt=json&max-results=12&start-index=';
+const cases = [
+  ['ホーム', 'https://example.com/', {
+    feed: `${BASE}?${Q}1`, heading: '', pages: ['/', '/?page=2', '/?page=3'] }],
+  ['ラベル', 'https://example.com/search/label/Blogger%20Tips', {
+    feed: `${BASE}/-/Blogger Tips?${Q}1`, heading: 'Blogger Tips / 30 件',
+    pages: ['/search/label/Blogger%20Tips', '/search/label/Blogger%20Tips?page=2', '/search/label/Blogger%20Tips?page=3'] }],
+  ['検索', 'https://example.com/search?q=pico', {
+    feed: `${BASE}?${Q}1&q=pico`, heading: '“pico” の検索結果 / 30 件',
+    pages: ['/search?q=pico', '/search?q=pico&page=2', '/search?q=pico&page=3'] }],
+  ['検索の3ページ目', 'https://example.com/search?q=pico&page=3', {
+    feed: `${BASE}?${Q}25&q=pico`, heading: '“pico” の検索結果 / 30 件',
+    pages: ['/search?q=pico', '/search?q=pico&page=2', '/search?q=pico&page=3'] }],
+  ['月アーカイブ', 'https://example.com/2026/04/', {
+    feed: `${BASE}?${Q}1&published-min=2026-04-01T00:00:00&published-max=2026-05-01T00:00:00`, heading: '2026年4月の記事 / 30 件',
+    pages: ['/2026/04/', '/2026/04/?page=2', '/2026/04/?page=3'] }],
+  ['年アーカイブ', 'https://example.com/2026/', {
+    feed: `${BASE}?${Q}1&published-min=2026-01-01T00:00:00&published-max=2027-01-01T00:00:00`, heading: '2026年の記事 / 30 件',
+    pages: ['/2026/', '/2026/?page=2', '/2026/?page=3'] }],
+];
+
+let failed = 0;
+const check = (name, got, want) => {
+  const g = JSON.stringify(got), w = JSON.stringify(want);
+  if (g === w) return;
+  failed++;
+  console.error(`✗ ${name}\n    期待: ${w}\n    結果: ${g}`);
+};
+
+for (const dir of ['src', 'suisou']) {
+  for (const [label, url, want] of cases) {
+    const got = await run(dir, url);
+    for (const k of Object.keys(want)) check(`${dir} ${label} の ${k}`, got[k], want[k]);
+  }
+  const quote = await run(dir, "https://example.com/search/x'a='1'", { feed: { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], category: [{ term: "Tom's" }] }] } });
+  check(`${dir} パスの ' がページ送りの属性から出ない`, quote.pages.length > 0 && quote.pages.every(h => h.startsWith("/search/x'a='1'")), true);
+  check(`${dir} ラベルの ' がリンクで切れない`, /href='https:\/\/example\.com\/search\/label\/Tom&#39;s'/.test(quote.grid), true);
+}
+
+if (failed) {
+  console.error(`✗ ${failed} 件が期待と違う`);
+  process.exit(1);
+}
+console.log(`✓ feed.js (src・suisou) の ${cases.length * 2 + 4} 件が期待どおり`);

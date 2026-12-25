@@ -1,12 +1,25 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, renameSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const ONLINE_BASE = 'https://pickker.shiro-ka.workers.dev';
 
+const args = process.argv.slice(2);
+const unknown = args.filter(a => a !== '--check');
+if (unknown.length) {
+  console.error(`✗ 知らない引数: ${unknown.join(' ')} (使えるのは --check だけ)`);
+  process.exit(1);
+}
+const CHECK = args.includes('--check');
+
 const at = p => fileURLToPath(new URL('../' + p, import.meta.url));
 const read = (dir, name) => readFileSync(at(dir + name), 'utf8');
+const readAsset = (dir, name) => {
+  const s = read(dir, name);
+  if (/<\/(script|style)/i.test(s)) throw new Error(`${dir + name} に </script か </style がある (埋め込むとそこで切れる)`);
+  return s;
+};
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const asciiJS = s => s.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const asciiCSS = (s, name) => {
@@ -20,8 +33,8 @@ const assetsOf = dir => [...read(dir, 'theme.xml').matchAll(MARKER)].map(m => m[
 
 const render = {
   inline: {
-    STYLE: (dir, i, name) => `${i}<style>\n${indented(asciiCSS(read(dir, name), name), i + '  ')}\n${i}</style>`,
-    SCRIPT: (dir, i, name) => `${i}<script>\n${i}//&lt;![CDATA[\n${indented(asciiJS(read(dir, name)), i)}\n${i}//]]&gt;\n${i}</script>`,
+    STYLE: (dir, i, name) => `${i}<style>\n${indented(asciiCSS(readAsset(dir, name), name), i + '  ')}\n${i}</style>`,
+    SCRIPT: (dir, i, name) => `${i}<script>\n${i}//&lt;![CDATA[\n${indented(asciiJS(readAsset(dir, name)), i)}\n${i}//]]&gt;\n${i}</script>`,
   },
   online: {
     STYLE: (dir, i, name) => `${i}<link href='${ONLINE_BASE}/${name}' rel='stylesheet'/>`,
@@ -42,7 +55,16 @@ const outputs = {
 };
 if (/suisou/i.test(outputs['pickker.xml'])) throw new Error('pickker.xml に suisou が入っている');
 
-if (process.argv.includes('--check')) {
+const lint = file => {
+  try {
+    execFileSync('xmllint', ['--noout', file], { stdio: 'inherit' });
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+    execFileSync('python3', ['-c', 'import sys,xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])', file], { stdio: 'inherit' });
+  }
+};
+
+if (CHECK) {
   let ok = true;
   for (const [file, xml] of Object.entries(outputs)) {
     if (readFileSync(at(file), 'utf8') !== xml) {
@@ -52,24 +74,28 @@ if (process.argv.includes('--check')) {
   }
   if (!ok) process.exit(1);
   console.log(`✓ ${Object.keys(outputs).join(' / ')} は原本と一致している`);
+  for (const file of Object.keys(outputs)) lint(at(file));
 } else {
+  const tmp = file => at(file) + '.tmp';
+  const tmpDist = at('suisou/dist.tmp');
+  try {
+    for (const [file, xml] of Object.entries(outputs)) writeFileSync(tmp(file), xml);
+    for (const file of Object.keys(outputs)) lint(tmp(file));
+    rmSync(tmpDist, { recursive: true, force: true });
+    mkdirSync(tmpDist);
+    for (const name of assetsOf('suisou/')) writeFileSync(tmpDist + '/' + name, readAsset('suisou/', name));
+  } catch (e) {
+    for (const file of Object.keys(outputs)) rmSync(tmp(file), { force: true });
+    rmSync(tmpDist, { recursive: true, force: true });
+    console.error('✗ 作り直しをやめた。元のファイルはそのまま。');
+    throw e;
+  }
   for (const [file, xml] of Object.entries(outputs)) {
-    writeFileSync(at(file), xml);
+    renameSync(tmp(file), at(file));
     console.log(`✓ ${file} を生成 (${xml.split('\n').length} 行)`);
   }
   rmSync(at('suisou/dist'), { recursive: true, force: true });
-  mkdirSync(at('suisou/dist'));
-  const assets = assetsOf('suisou/');
-  for (const name of assets) writeFileSync(at('suisou/dist/' + name), read('suisou/', name));
-  console.log(`✓ suisou/dist/ に ${assets.join(' / ')}`);
-}
-
-for (const file of Object.keys(outputs)) {
-  try {
-    execFileSync('xmllint', ['--noout', at(file)], { stdio: 'inherit' });
-  } catch (e) {
-    if (e.code !== 'ENOENT') throw e;
-    execFileSync('python3', ['-c', 'import sys,xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])', at(file)], { stdio: 'inherit' });
-  }
+  renameSync(tmpDist, at('suisou/dist'));
+  console.log(`✓ suisou/dist/ に ${assetsOf('suisou/').join(' / ')}`);
 }
 console.log('✓ XML well-formed');
