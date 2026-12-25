@@ -21,18 +21,19 @@ const readAsset = (dir, name) => {
   if (/<\/(script|style)/i.test(s)) throw new Error(`${dir + name} に </script か </style がある (埋め込むとそこで切れる)`);
   return s;
 };
-const SHARED = ['app.js', 'feed.js', 'related.js'];
-const SHARED_MARK = /^[ \t]*\/\/@@(css|suisou|end)[ \t]*$/;
+const SHARED = ['theme.xml', 'app.js', 'feed.js', 'related.js'];
+const SHARED_MARK = /^[ \t]*(?:\/\/@@(css|suisou|end)|<!--@@(css|suisou|end)-->)[ \t]*$/;
 const splitShared = (name, target) => {
   let mode = null;
   const out = readFileSync(at('shared/' + name), 'utf8').split(/(?<=\n)/).filter((line, i) => {
     const m = line.replace(/\n$/, '').match(SHARED_MARK);
     if (!m) return mode === null || mode === target;
-    if ((m[1] === 'end') === (mode === null)) throw new Error(`shared/${name}:${i + 1} の //@@${m[1]} の対応が取れていない`);
-    mode = m[1] === 'end' ? null : m[1];
+    const kind = m[1] || m[2];
+    if ((kind === 'end') === (mode === null)) throw new Error(`shared/${name}:${i + 1} の @@${kind} の対応が取れていない`);
+    mode = kind === 'end' ? null : kind;
     return false;
   });
-  if (mode !== null) throw new Error(`shared/${name} の //@@${mode} が閉じていない`);
+  if (mode !== null) throw new Error(`shared/${name} の @@${mode} が閉じていない`);
   return out.join('');
 };
 const sharedOutputs = Object.fromEntries(SHARED.flatMap(name => [['src/' + name, splitShared(name, 'css')], ['suisou/' + name, splitShared(name, 'suisou')]]));
