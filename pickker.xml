@@ -198,12 +198,16 @@
     .typeset &gt; :where(hr + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-3); }
     .typeset :where(img, video) {
       display: block;
-      width: auto;
       max-width: min(100%, 40rem);
       height: auto;
       max-height: min(30rem, 50svh);
       margin-inline: auto;
       border-radius: var(--radius);
+    }
+    .typeset :where(:is(img, video):not(p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; *, p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; a &gt; *)) { width: auto; }
+    .typeset :where(p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img)) :where(img) {
+      display: inline;
+      margin-inline: 0;
     }
     .typeset :where(figure:not(:has(&gt; pre)) &gt; figcaption) {
       margin-block-start: var(--space-2);
