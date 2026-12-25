@@ -91,8 +91,9 @@ if (CHECK) {
     if (existsSync(dist)) for (const d of readdirSync(dist)) if (VERSION_DIR.test(d)) cpSync(dist + '/' + d, tmpDist + '/' + d, { recursive: true });
     mkdirSync(tmpDist + '/' + VERSION, { recursive: true });
     for (const name of assetsOf('suisou/')) {
-      writeFileSync(tmpDist + '/' + name, readAsset('suisou/', name));
       writeFileSync(tmpDist + '/' + VERSION + '/' + name, readAsset('suisou/', name));
+      if (existsSync(dist + '/' + name)) cpSync(dist + '/' + name, tmpDist + '/' + name);
+      else writeFileSync(tmpDist + '/' + name, readAsset('suisou/', name));
     }
   } catch (e) {
     for (const file of Object.keys(outputs)) rmSync(tmp(file), { force: true });
