@@ -47,6 +47,7 @@ body {
 .side-nav:popover-open {
   display: flex;
   flex-direction: column;
+  gap: var(--suisou-space-3);
 }
 .side-toc {
   display: flex;
@@ -86,6 +87,7 @@ body {
   .side-nav[popover]:not(:popover-open) {
     display: flex;
     flex-direction: column;
+    gap: var(--suisou-space-3);
     top: var(--suisou-space-3);
     max-height: calc(100dvh - var(--suisou-space-3) * 2);
   }
