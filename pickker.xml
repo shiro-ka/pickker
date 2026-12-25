@@ -885,7 +885,7 @@
       .site-header {
         position: sticky;
         top: 0;
-        z-index: 1;
+        z-index: 2;
         background: var(--color-bg);
       }
       .post-body :is(h2, h3, h4) { scroll-margin-top: 5rem; }
