@@ -27,9 +27,14 @@
     if (e.target.closest('a') && sideNav.matches(':popover-open')) sideNav.hidePopover();
   });
 
-  const bigImage = url => url
-    .replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\/([^/]+)$/, '/s0/$1')
-    .replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=s0');
+  const sizedImage = (url, size) => url
+    .replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\/([^/]+)$/, `/${size}/$1`)
+    .replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, `=${size}`);
+  const bigImage = url => sizedImage(url, 's0');
+  const figureDepth = (html, depth) => {
+    for (const m of html.matchAll(/<(\/?)figure\b/gi)) depth += m[1] ? -1 : 1;
+    return depth;
+  };
   const BLOGGER_IMAGE = /^https:\/\/(?:blogger\.googleusercontent\.com|[\w-]+\.bp\.blogspot\.com)\//;
   const normalizeBloggerImages = src => src
     .replace(/<a\b[^>]*\bhref="([^"]*)"[^>]*>\s*(?:<span\b[^>]*>\s*)?(<img\b[^>]*>)\s*(?:<\/span>\s*)?<\/a>/gi,
@@ -174,7 +179,7 @@
         const t = state.tokens;
         for (let i = 0; i < t.length; i++) {
           if (t[i].type === 'html_block') {
-            for (const m of t[i].content.matchAll(/<(\/?)figure\b/gi)) inFigure += m[1] ? -1 : 1;
+            inFigure = figureDepth(t[i].content, inFigure);
             continue;
           }
           if (inFigure <= 0 || t[i].type !== 'paragraph_open' || t[i + 2]?.type !== 'paragraph_close') continue;
@@ -241,7 +246,7 @@
     let inFigure = 0, from = 0;
     src = src.replace(/\n{3,}/g, (m, at) => {
       if (fences.some(([a, b]) => at > a && at < b)) return m;
-      for (const t of src.slice(from, at).matchAll(/<(\/?)figure\b/gi)) inFigure += t[1] ? -1 : 1;
+      inFigure = figureDepth(src.slice(from, at), inFigure);
       from = at;
       return inFigure > 0 ? '\n\n' : '\n\n' + '<br>\n\n'.repeat(m.length - 2);
     });
@@ -378,8 +383,7 @@
       const j = await getJSON(`${location.origin}/feeds/posts/summary?alt=json&max-results=1&path=${encodeURIComponent(u.pathname)}`);
       const e = j.feed.entry?.[0];
       if (!e) throw new Error('entry');
-      const thumb = (e.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
-      return { title: clean(e.title?.$t), image: webURL(thumb) };
+      return { title: clean(e.title?.$t), image: webURL(sizedImage(e.media$thumbnail?.url || '', 'w600-rw')) };
     };
     const fromAMO = async u => {
       const slug = u.pathname.match(/^\/(?:[\w-]+\/)?(?:firefox|android)\/addon\/([^/]+)/)?.[1];

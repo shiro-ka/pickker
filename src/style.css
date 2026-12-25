@@ -835,7 +835,7 @@ body {
   background: var(--color-item);
 }
 .side-posts > li:empty,
-.side-posts > .side-posts-popular:nth-child(n + 2) { display: none; }
+.side-posts:has(> .js-side-label) > .side-posts-popular:nth-child(n + 2) { display: none; }
 
 @media (width >= 1024px) {
   .site-body { grid-template-columns: minmax(0, 1fr) var(--pickker-side); }

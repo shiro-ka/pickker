@@ -144,16 +144,12 @@
           <b:includable id='main'>
             <section class='side-popular panel' expr:aria-label='data:view.isPost ? &quot;関連記事&quot; : &quot;人気の記事&quot;'>
               <ul class='side-posts'>
+                <b:loop values='data:posts' var='post'>
+                  <li class='side-posts-popular js-side-popular'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
+                </b:loop>
                 <b:if cond='data:view.isPost'>
-                  <b:loop values='data:posts' var='post'>
-                    <li class='side-posts-popular js-side-popular'><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
-                  </b:loop>
                   <li class='js-side-label'/>
                   <li class='js-side-random'/>
-                <b:else/>
-                  <b:loop values='data:posts' var='post'>
-                    <li><a class='side-post media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' expr:src='data:post.thumbnail'/></b:if><span class='media-content'><span class='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
-                  </b:loop>
                 </b:if>
               </ul>
             </section>

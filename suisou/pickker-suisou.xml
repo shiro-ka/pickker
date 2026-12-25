@@ -105,7 +105,7 @@
       list-style: none;
     }
     .side-posts &gt; li:empty,
-    .side-posts &gt; .side-posts-popular:nth-child(n + 2) { display: none; }
+    .side-posts:has(&gt; .js-side-label) &gt; .side-posts-popular:nth-child(n + 2) { display: none; }
 
     @media (width &gt;= 1024px) {
       .site-body { grid-template-columns: minmax(0, 1fr) var(--pickker-side); }
@@ -356,16 +356,12 @@
           <b:includable id='main'>
             <section class='side-popular' data-suisou-tray='' expr:aria-label='data:view.isPost ? &quot;関連記事&quot; : &quot;人気の記事&quot;'>
               <ul class='side-posts'>
+                <b:loop values='data:posts' var='post'>
+                  <li class='side-posts-popular js-side-popular'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
+                </b:loop>
                 <b:if cond='data:view.isPost'>
-                  <b:loop values='data:posts' var='post'>
-                    <li class='side-posts-popular js-side-popular'><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
-                  </b:loop>
                   <li class='js-side-label'/>
                   <li class='js-side-random'/>
-                <b:else/>
-                  <b:loop values='data:posts' var='post'>
-                    <li><a class='side-post' data-suisou-item='media' expr:href='data:post.href'><b:if cond='data:post.thumbnail'><img alt='' class='side-post-image' data-suisou-item='media-figure square large' expr:src='data:post.thumbnail'/></b:if><span data-suisou-item='media-content'><span data-suisou-text='clamp-2'><b:if cond='data:post.title'><data:post.title/><b:else/>タイトルなし</b:if></span></span></a></li>
-                  </b:loop>
                 </b:if>
               </ul>
             </section>
@@ -427,9 +423,14 @@
       if (e.target.closest('a') &amp;&amp; sideNav.matches(':popover-open')) sideNav.hidePopover();
     });
 
-    const bigImage = url =&gt; url
-      .replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\/([^/]+)$/, '/s0/$1')
-      .replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=s0');
+    const sizedImage = (url, size) =&gt; url
+      .replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\/([^/]+)$/, `/${size}/$1`)
+      .replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, `=${size}`);
+    const bigImage = url =&gt; sizedImage(url, 's0');
+    const figureDepth = (html, depth) =&gt; {
+      for (const m of html.matchAll(/&lt;(\/?)figure\b/gi)) depth += m[1] ? -1 : 1;
+      return depth;
+    };
     const BLOGGER_IMAGE = /^https:\/\/(?:blogger\.googleusercontent\.com|[\w-]+\.bp\.blogspot\.com)\//;
     const normalizeBloggerImages = src =&gt; src
       .replace(/&lt;a\b[^&gt;]*\bhref="([^"]*)"[^&gt;]*&gt;\s*(?:&lt;span\b[^&gt;]*&gt;\s*)?(&lt;img\b[^&gt;]*&gt;)\s*(?:&lt;\/span&gt;\s*)?&lt;\/a&gt;/gi,
@@ -574,7 +575,7 @@
           const t = state.tokens;
           for (let i = 0; i &lt; t.length; i++) {
             if (t[i].type === 'html_block') {
-              for (const m of t[i].content.matchAll(/&lt;(\/?)figure\b/gi)) inFigure += m[1] ? -1 : 1;
+              inFigure = figureDepth(t[i].content, inFigure);
               continue;
             }
             if (inFigure &lt;= 0 || t[i].type !== 'paragraph_open' || t[i + 2]?.type !== 'paragraph_close') continue;
@@ -641,7 +642,7 @@
       let inFigure = 0, from = 0;
       src = src.replace(/\n{3,}/g, (m, at) =&gt; {
         if (fences.some(([a, b]) =&gt; at &gt; a &amp;&amp; at &lt; b)) return m;
-        for (const t of src.slice(from, at).matchAll(/&lt;(\/?)figure\b/gi)) inFigure += t[1] ? -1 : 1;
+        inFigure = figureDepth(src.slice(from, at), inFigure);
         from = at;
         return inFigure &gt; 0 ? '\n\n' : '\n\n' + '&lt;br&gt;\n\n'.repeat(m.length - 2);
       });
@@ -782,8 +783,7 @@
         const j = await getJSON(`${location.origin}/feeds/posts/summary?alt=json&amp;max-results=1&amp;path=${encodeURIComponent(u.pathname)}`);
         const e = j.feed.entry?.[0];
         if (!e) throw new Error('entry');
-        const thumb = (e.media$thumbnail?.url || '').replace(/\/(?:s\d+|w\d+-h\d+)[-\w]*\//, '/w600-rw/').replace(/=(?:s\d+|w\d+-h\d+)[-\w]*$/, '=w600-rw');
-        return { title: clean(e.title?.$t), image: webURL(thumb) };
+        return { title: clean(e.title?.$t), image: webURL(sizedImage(e.media$thumbnail?.url || '', 'w600-rw')) };
       };
       const fromAMO = async u =&gt; {
         const slug = u.pathname.match(/^\/(?:[\w-]+\/)?(?:firefox|android)\/addon\/([^/]+)/)?.[1];
