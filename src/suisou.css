@@ -1,4 +1,4 @@
-/*! Suisou abc04a3 — 全部入り（テーマ切替あり）
+/*! Suisou 2cc9c80 — 全部入り（テーマ切替あり）
  * https://github.com/shiro-ka/Suisou
  * 生成物。編集しない。 */
 [data-suisou-theme] {
@@ -26,7 +26,7 @@
   --suisou-color-error-tint: oklch(36.00% 0.0700 15);
   --suisou-color-warning-tint: oklch(36.00% 0.0500 90);
   --suisou-color-success-tint: oklch(36.00% 0.0500 155);
-  --suisou-color-accent: oklch(74.00% 0.1159 255);
+  --suisou-color-accent: oklch(75.00% 0.1110 255);
   --suisou-color-accent-tint: oklch(36.00% 0.0550 255);
 }
 [data-suisou-theme~="trench"] {
@@ -47,7 +47,7 @@
   --suisou-color-error-tint: oklch(36.00% 0.0700 15);
   --suisou-color-warning-tint: oklch(36.00% 0.0500 90);
   --suisou-color-success-tint: oklch(36.00% 0.0500 155);
-  --suisou-color-accent: oklch(74.00% 0.1159 255);
+  --suisou-color-accent: oklch(75.00% 0.1110 255);
   --suisou-color-accent-tint: oklch(36.00% 0.0876 255);
 }
 [data-suisou-theme~="fjord"] {
@@ -68,7 +68,7 @@
   --suisou-color-error-tint: oklch(34.50% 0.0700 15);
   --suisou-color-warning-tint: oklch(34.50% 0.0500 90);
   --suisou-color-success-tint: oklch(34.50% 0.0500 155);
-  --suisou-color-accent: oklch(74.00% 0.1159 255);
+  --suisou-color-accent: oklch(75.00% 0.1110 255);
   --suisou-color-accent-tint: oklch(34.50% 0.0806 255);
 }
 [data-suisou-theme~="shoal"] {
@@ -93,99 +93,99 @@
   --suisou-color-accent-tint: oklch(44.00% 0.0696 255);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="clown"] {
-  --suisou-color-accent: oklch(74.00% 0.1549 55);
+  --suisou-color-accent: oklch(75.00% 0.1476 55);
   --suisou-color-accent-tint: oklch(36.00% 0.0500 55);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="turtle"] {
-  --suisou-color-accent: oklch(74.00% 0.1526 122);
+  --suisou-color-accent: oklch(75.00% 0.1547 122);
   --suisou-color-accent-tint: oklch(36.00% 0.0500 122);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="konbu"] {
-  --suisou-color-accent: oklch(74.00% 0.1094 188);
+  --suisou-color-accent: oklch(75.00% 0.1109 188);
   --suisou-color-accent-tint: oklch(36.00% 0.0500 188);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="jelly"] {
-  --suisou-color-accent: oklch(74.00% 0.1096 212);
+  --suisou-color-accent: oklch(75.00% 0.1111 212);
   --suisou-color-accent-tint: oklch(36.00% 0.0513 212);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="uni"] {
-  --suisou-color-accent: oklch(74.00% 0.1171 282);
+  --suisou-color-accent: oklch(75.00% 0.1122 282);
   --suisou-color-accent-tint: oklch(36.00% 0.0560 282);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="coral"] {
-  --suisou-color-accent: oklch(74.00% 0.1495 308);
+  --suisou-color-accent: oklch(75.00% 0.1431 308);
   --suisou-color-accent-tint: oklch(36.00% 0.0555 308);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="la-mer"] {
-  --suisou-color-accent: oklch(74.00% 0.2122 332);
+  --suisou-color-accent: oklch(75.00% 0.2017 332);
   --suisou-color-accent-tint: oklch(36.00% 0.0540 332);
 }
 [data-suisou-theme~="hadal"][data-suisou-theme~="seal"] {
-  --suisou-color-accent: oklch(74.00% 0.1535 355);
+  --suisou-color-accent: oklch(75.00% 0.1459 355);
   --suisou-color-accent-tint: oklch(36.00% 0.0518 355);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="clown"] {
-  --suisou-color-accent: oklch(74.00% 0.1549 55);
+  --suisou-color-accent: oklch(75.00% 0.1476 55);
   --suisou-color-accent-tint: oklch(36.00% 0.0500 55);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="turtle"] {
-  --suisou-color-accent: oklch(74.00% 0.1526 122);
+  --suisou-color-accent: oklch(75.00% 0.1547 122);
   --suisou-color-accent-tint: oklch(36.00% 0.0500 122);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="konbu"] {
-  --suisou-color-accent: oklch(74.00% 0.1094 188);
+  --suisou-color-accent: oklch(75.00% 0.1109 188);
   --suisou-color-accent-tint: oklch(36.00% 0.0500 188);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="jelly"] {
-  --suisou-color-accent: oklch(74.00% 0.1096 212);
+  --suisou-color-accent: oklch(75.00% 0.1111 212);
   --suisou-color-accent-tint: oklch(36.00% 0.0579 212);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="uni"] {
-  --suisou-color-accent: oklch(74.00% 0.1171 282);
+  --suisou-color-accent: oklch(75.00% 0.1122 282);
   --suisou-color-accent-tint: oklch(36.00% 0.0884 282);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="coral"] {
-  --suisou-color-accent: oklch(74.00% 0.1495 308);
+  --suisou-color-accent: oklch(75.00% 0.1431 308);
   --suisou-color-accent-tint: oklch(36.00% 0.0750 308);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="la-mer"] {
-  --suisou-color-accent: oklch(74.00% 0.2122 332);
+  --suisou-color-accent: oklch(75.00% 0.2017 332);
   --suisou-color-accent-tint: oklch(36.00% 0.0542 332);
 }
 [data-suisou-theme~="trench"][data-suisou-theme~="seal"] {
-  --suisou-color-accent: oklch(74.00% 0.1535 355);
+  --suisou-color-accent: oklch(75.00% 0.1459 355);
   --suisou-color-accent-tint: oklch(36.00% 0.0500 355);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="clown"] {
-  --suisou-color-accent: oklch(74.00% 0.1549 55);
+  --suisou-color-accent: oklch(75.00% 0.1476 55);
   --suisou-color-accent-tint: oklch(34.50% 0.0500 55);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="turtle"] {
-  --suisou-color-accent: oklch(74.00% 0.1526 122);
+  --suisou-color-accent: oklch(75.00% 0.1547 122);
   --suisou-color-accent-tint: oklch(34.50% 0.0500 122);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="konbu"] {
-  --suisou-color-accent: oklch(74.00% 0.1094 188);
+  --suisou-color-accent: oklch(75.00% 0.1109 188);
   --suisou-color-accent-tint: oklch(34.50% 0.0500 188);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="jelly"] {
-  --suisou-color-accent: oklch(74.00% 0.1096 212);
+  --suisou-color-accent: oklch(75.00% 0.1111 212);
   --suisou-color-accent-tint: oklch(34.50% 0.0500 212);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="uni"] {
-  --suisou-color-accent: oklch(74.00% 0.1171 282);
+  --suisou-color-accent: oklch(75.00% 0.1122 282);
   --suisou-color-accent-tint: oklch(34.50% 0.0870 282);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="coral"] {
-  --suisou-color-accent: oklch(74.00% 0.1495 308);
+  --suisou-color-accent: oklch(75.00% 0.1431 308);
   --suisou-color-accent-tint: oklch(34.50% 0.0801 308);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="la-mer"] {
-  --suisou-color-accent: oklch(74.00% 0.2122 332);
+  --suisou-color-accent: oklch(75.00% 0.2017 332);
   --suisou-color-accent-tint: oklch(34.50% 0.0642 332);
 }
 [data-suisou-theme~="fjord"][data-suisou-theme~="seal"] {
-  --suisou-color-accent: oklch(74.00% 0.1535 355);
+  --suisou-color-accent: oklch(75.00% 0.1459 355);
   --suisou-color-accent-tint: oklch(34.50% 0.0500 355);
 }
 [data-suisou-theme~="shoal"][data-suisou-theme~="clown"] {
@@ -244,7 +244,7 @@
   --suisou-color-error-tint: oklch(36.00% 0.0700 15);
   --suisou-color-warning-tint: oklch(36.00% 0.0500 90);
   --suisou-color-success-tint: oklch(36.00% 0.0500 155);
-  --suisou-color-accent: oklch(74.00% 0.1159 255);
+  --suisou-color-accent: oklch(75.00% 0.1110 255);
   --suisou-color-accent-tint: oklch(36.00% 0.0876 255);
 }
 :root {
@@ -418,8 +418,8 @@
   margin-inline: auto;
   border-radius: var(--suisou-radius);
 }
-[data-suisou-text~="typeset"] :where(:is(img, video):not([data-suisou-item], [data-suisou-item] > *, [data-suisou-item] > picture > *, p:has(> :is(img, a) ~ img, > :is(img, a) ~ a > img) > *, p:has(> :is(img, a) ~ img, > :is(img, a) ~ a > img) > a > *)) { width: auto; }
-[data-suisou-text~="typeset"] :where(p:has(> :is(img, a) ~ img, > :is(img, a) ~ a > img)) :where(img:not([data-suisou-item])) {
+[data-suisou-text~="typeset"] :where(:is(img, video):not([data-suisou-item], [data-suisou-item] > *, [data-suisou-item] > picture > *, p:is(:has(> img ~ img), :has(> img):has(> a > img)) > *, p:is(:has(> img ~ img), :has(> img):has(> a > img)) > a > *, p > a:has(> img) ~ a > *, p > a:has(> img):has(~ a > img) > *)) { width: auto; }
+[data-suisou-text~="typeset"] :where(p:is(:has(> img ~ img), :has(> img):has(> a > img)) > *, p:is(:has(> img ~ img), :has(> img):has(> a > img)) > a > *, p > a:has(> img) ~ a > *, p > a:has(> img):has(~ a > img) > *):where(img:not([data-suisou-item])) {
   display: inline;
   margin-inline: 0;
 }
@@ -538,6 +538,7 @@
 [data-suisou-text~="typeset"] :where(figure:has(> pre) > figcaption)::before { height: var(--suisou-fs-14); flex: none; }
 [data-suisou-text~="typeset"] :where(figure > pre ~ figcaption) { border-bottom: 0; border-top: 1px var(--suisou-bd-style, solid) var(--suisou-color-line-weak); }
 [data-suisou-text~="typeset"] :where(figure:has(> pre) > pre) { border: 0; border-radius: 0; }
+[data-suisou-text~="typeset"] :where(figure:has(> pre) > pre):focus-visible { outline: 2px solid var(--suisou-color-accent); outline-offset: -2px; }
 [data-suisou-text~="typeset"] :where(figure:has(> figcaption) > pre)::before { content: none; }
 [data-suisou-text~="typeset"] :where(details) {
   border: 1px var(--suisou-bd-style, solid) var(--suisou-color-line-weak);
@@ -757,6 +758,7 @@
   margin-inline: calc(-1 * var(--suisou-space-2));
   border-radius: 0;
 }
+:is([data-suisou-tray=""], [data-suisou-tray="link"]) > [data-suisou-tray="bleed"]:focus-visible { outline-offset: -2px; }
 :is([data-suisou-tray=""], [data-suisou-tray="link"]) > [data-suisou-tray="bleed"]:first-child { margin-block-start: calc(-1 * var(--suisou-space-2)); }
 :is([data-suisou-tray=""], [data-suisou-tray="link"]) > [data-suisou-tray="bleed"]:last-child { margin-block-end: calc(-1 * var(--suisou-space-2)); }
 :is([data-suisou-tray=""], [data-suisou-tray="link"]) > [data-suisou-tray="bleed"]:first-child:not(:last-child) { margin-block-end: var(--suisou-space-2); }
@@ -904,6 +906,7 @@
   border-radius: var(--suisou-radius);
   padding: var(--suisou-space-1);
   background: var(--suisou-color-panel);
+  max-inline-size: calc(100% - 2 * var(--suisou-space-2));
   max-block-size: calc(100% - 2 * var(--suisou-space-1));
   position-area: top;
   position-try-fallbacks: flip-block;
@@ -1036,6 +1039,7 @@
   align-items: baseline;
   gap: var(--suisou-space-2);
 }
+:where([data-suisou-item~="media-content"] header > *) { max-width: 100%; }
 :where([data-suisou-item~="media-content"] header > :first-child) {
   font-size: var(--suisou-fs-14);
   line-height: var(--suisou-lh-14);
@@ -1049,7 +1053,7 @@
 :where(a, button)[data-suisou-item~="media"] [data-suisou-item~="media-content"] > :where(:first-child) {
   transition: color var(--suisou-duration-fast) var(--suisou-ease);
 }
-:where(a, button)[data-suisou-item~="media"]:where(:hover) [data-suisou-item~="media-content"] > :where(:first-child) {
+:where(a, button)[data-suisou-item~="media"]:where(:hover:not(:disabled, [aria-disabled="true"])) [data-suisou-item~="media-content"] > :where(:first-child) {
   color: var(--suisou-color-accent);
 }
 [data-suisou-item~="field"] {
@@ -1076,7 +1080,7 @@
   outline-offset: 2px;
 }
 [data-suisou-item~="field"] > :where(button, [data-suisou-button]) { border: 0; border-radius: 0; }
-[data-suisou-item~="field"] > :where(button):focus-visible { outline-offset: -2px; }
+[data-suisou-item~="field"] > :where(button, [data-suisou-button]):focus-visible { outline-offset: -2px; }
 [data-suisou-item~="field"]:where(:has(> :is(input, textarea, select)[aria-invalid="true"])) { border-color: var(--suisou-color-error); }
 [data-suisou-item~="field"]:where(:has(> :is(input, textarea, select):is(:disabled, [aria-disabled="true"]))) {
   border-color: var(--suisou-color-line-weak);
@@ -1730,7 +1734,7 @@ svg:is([data-suisou-text~="fs-12"], [data-suisou-text~="fs-14"], [data-suisou-te
   text-underline-offset: 0.2em;
   transition: color var(--suisou-duration-fast) var(--suisou-ease);
 }
-[data-suisou-text~="link"]:hover {
+[data-suisou-text~="link"]:hover:where(:not(:disabled, [aria-disabled="true"])) {
   color: var(--suisou-color-accent);
 }
 [data-suisou-text~="fw-400"] { font-weight: 400; }

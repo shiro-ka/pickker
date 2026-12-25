@@ -76,7 +76,7 @@
       --color-error-tint: oklch(34.50% 0.0700 15);
       --color-warning-tint: oklch(34.50% 0.0500 90);
       --color-success-tint: oklch(34.50% 0.0500 155);
-      --color-accent: oklch(74.00% 0.1159 255);
+      --color-accent: oklch(75.00% 0.1110 255);
       --color-accent-tint: oklch(34.50% 0.0806 255);
     }
     :root {
@@ -275,10 +275,10 @@
       margin-inline: auto;
       border-radius: var(--radius);
     }
-    .typeset :where(:is(img, video):not(:is(.media, .media-content, .media-tail, .field, .tag, .notice), :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; *, :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; picture &gt; *, p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; *, p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img) &gt; a &gt; *)) {
+    .typeset :where(:is(img, video):not(:is(.media, .media-content, .media-tail, .field, .tag, .notice), :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; *, :is(.media, .media-content, .media-tail, .field, .tag, .notice) &gt; picture &gt; *, p:is(:has(&gt; img ~ img), :has(&gt; img):has(&gt; a &gt; img)) &gt; *, p:is(:has(&gt; img ~ img), :has(&gt; img):has(&gt; a &gt; img)) &gt; a &gt; *, p &gt; a:has(&gt; img) ~ a &gt; *, p &gt; a:has(&gt; img):has(~ a &gt; img) &gt; *)) {
       width: auto;
     }
-    .typeset :where(p:has(&gt; :is(img, a) ~ img, &gt; :is(img, a) ~ a &gt; img)) :where(img:not(:is(.media, .media-content, .media-tail, .field, .tag, .notice))) {
+    .typeset :where(p:is(:has(&gt; img ~ img), :has(&gt; img):has(&gt; a &gt; img)) &gt; *, p:is(:has(&gt; img ~ img), :has(&gt; img):has(&gt; a &gt; img)) &gt; a &gt; *, p &gt; a:has(&gt; img) ~ a &gt; *, p &gt; a:has(&gt; img):has(~ a &gt; img) &gt; *):where(img:not(:is(.media, .media-content, .media-tail, .field, .tag, .notice))) {
       display: inline;
       margin-inline: 0;
     }
@@ -415,6 +415,10 @@
     .typeset :where(figure:has(&gt; pre) &gt; pre) {
       border: 0;
       border-radius: 0;
+    }
+    .typeset :where(figure:has(&gt; pre) &gt; pre):focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
     }
     .typeset :where(figure:has(&gt; figcaption) &gt; pre)::before {
       content: none;
@@ -650,6 +654,9 @@
       margin-inline: calc(-1 * var(--space-2));
       border-radius: 0;
     }
+    :is(.panel, .panel-link) &gt; .panel-bleed:focus-visible {
+      outline-offset: -2px;
+    }
     :is(.panel, .panel-link) &gt; .panel-bleed:first-child {
       margin-block-start: calc(-1 * var(--space-2));
     }
@@ -798,6 +805,9 @@
       align-items: baseline;
       gap: var(--space-2);
     }
+    :where(.media-content header &gt; *) {
+      max-width: 100%;
+    }
     :where(.media-content header &gt; :first-child) {
       font-size: var(--fs-14);
       line-height: var(--lh-14);
@@ -842,7 +852,7 @@
       border: 0;
       border-radius: 0;
     }
-    .field &gt; :where(button):focus-visible {
+    .field &gt; :where(button, .button):focus-visible {
       outline-offset: -2px;
     }
     .field &gt; :where(span) {
