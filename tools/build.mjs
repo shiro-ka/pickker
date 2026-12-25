@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, mkdirSync, rmSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, renameSync, readdirSync, cpSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
@@ -31,14 +32,17 @@ const indented = (s, indent) => esc(s.replace(/\n+$/, '')).split('\n').map(l => 
 const MARKER = /^([ \t]*)@@(STYLE|SCRIPT):([\w./-]+)@@[ \t]*$/gm;
 const assetsOf = dir => [...read(dir, 'theme.xml').matchAll(MARKER)].map(m => m[3]);
 
+const VERSION = createHash('sha256').update(assetsOf('suisou/').map(name => name + '\0' + readAsset('suisou/', name)).join('\0')).digest('hex').slice(0, 10);
+const VERSION_DIR = /^[0-9a-f]{10}$/;
+
 const render = {
   inline: {
     STYLE: (dir, i, name) => `${i}<style>\n${indented(asciiCSS(readAsset(dir, name), name), i + '  ')}\n${i}</style>`,
     SCRIPT: (dir, i, name) => `${i}<script>\n${i}//&lt;![CDATA[\n${indented(asciiJS(readAsset(dir, name)), i)}\n${i}//]]&gt;\n${i}</script>`,
   },
   online: {
-    STYLE: (dir, i, name) => `${i}<link href='${ONLINE_BASE}/${name}' rel='stylesheet'/>`,
-    SCRIPT: (dir, i, name) => `${i}<script src='${ONLINE_BASE}/${name}'></script>`,
+    STYLE: (dir, i, name) => `${i}<link href='${ONLINE_BASE}/${VERSION}/${name}' rel='stylesheet'/>`,
+    SCRIPT: (dir, i, name) => `${i}<script src='${ONLINE_BASE}/${VERSION}/${name}'></script>`,
   },
 };
 
@@ -83,7 +87,13 @@ if (CHECK) {
     for (const file of Object.keys(outputs)) lint(tmp(file));
     rmSync(tmpDist, { recursive: true, force: true });
     mkdirSync(tmpDist);
-    for (const name of assetsOf('suisou/')) writeFileSync(tmpDist + '/' + name, readAsset('suisou/', name));
+    const dist = at('suisou/dist');
+    if (existsSync(dist)) for (const d of readdirSync(dist)) if (VERSION_DIR.test(d)) cpSync(dist + '/' + d, tmpDist + '/' + d, { recursive: true });
+    mkdirSync(tmpDist + '/' + VERSION, { recursive: true });
+    for (const name of assetsOf('suisou/')) {
+      writeFileSync(tmpDist + '/' + name, readAsset('suisou/', name));
+      writeFileSync(tmpDist + '/' + VERSION + '/' + name, readAsset('suisou/', name));
+    }
   } catch (e) {
     for (const file of Object.keys(outputs)) rmSync(tmp(file), { force: true });
     rmSync(tmpDist, { recursive: true, force: true });
@@ -96,6 +106,6 @@ if (CHECK) {
   }
   rmSync(at('suisou/dist'), { recursive: true, force: true });
   renameSync(tmpDist, at('suisou/dist'));
-  console.log(`✓ suisou/dist/ に ${assetsOf('suisou/').join(' / ')}`);
+  console.log(`✓ suisou/dist/ と suisou/dist/${VERSION}/ に ${assetsOf('suisou/').join(' / ')}`);
 }
 console.log('✓ XML well-formed');
