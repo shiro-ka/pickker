@@ -1,9 +1,10 @@
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 const PER = 12;
-const label = (m => m ? decodeURIComponent(m[1]) : '')(location.pathname.match(/^\/search\/label\/([^/]+)/));
+const BATCH = 150;
+const label = (m => { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
 const query = new URLSearchParams(location.search).get('q') || '';
 const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
 const pageOf = s => { const n = Number(s); return Number.isInteger(n) && n >= 1 ? n : 1; };
 const cur = pageOf(new URLSearchParams(location.search).get('page'));
-const feedURL = (n, more = {}) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1, ...(query && { q: query }), ...more });
+const feedURL = (n, more = {}, size = query ? BATCH : PER) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': size, 'start-index': (n - 1) * size + 1, ...(query && { q: query }), ...more });

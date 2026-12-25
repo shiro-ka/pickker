@@ -30,7 +30,7 @@
   const fresh = posts => posts.filter(p => !shown.has(pathOf(p.link)));
   const render = (p, target) => {
     shown.add(pathOf(p.link));
-    target.innerHTML = `<a class='side-post media' href='${esc(p.link)}'>${p.thumb ? `<img alt='' class='side-post-image' src='${esc(p.thumb)}'/>` : ''}<span class='media-content'><span class='clamp-2'>${esc(p.title)}</span></span></a>`;
+    target.innerHTML = `<a class='side-post media' href='${esc(p.link)}'>${p.thumb ? `<img alt='' class='side-post-image' src='${esc(p.thumb)}' onerror='this.remove()'/>` : ''}<span class='media-content'><span class='clamp-2'>${esc(p.title)}</span></span></a>`;
   };
 
   const recentPosts = randomSlot ? feed('') : null;

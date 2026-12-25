@@ -1,5 +1,6 @@
 (() => {
   //@@use PER
+  //@@use BATCH
   //@@use esc
 
   const cards = document.querySelector('.js-feed-cards');
@@ -40,10 +41,27 @@
     return fetch(url);
   };
 
+  const readFeed = async n => {
+    const r = await request(feedURL(n, archiveRange(await zone)));
+    if (!r.ok) throw new Error(`feed ${r.status}`);
+    const { feed } = await r.json();
+    return { entries: feed.entry || [], total: +feed['openSearch$totalResults'].$t };
+  };
+  const searchAll = async () => {
+    const found = [];
+    for (let n = 1; ; n++) {
+      const { entries } = await readFeed(n);
+      found.push(...entries);
+      if (entries.length < BATCH) return found;
+    }
+  };
+
+  let searched = null;
   const pageCache = {};
-  const fetchPage = n => pageCache[n] ??= zone.then(tz => request(feedURL(n, archiveRange(tz))))
-    .then(r => { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
-    .catch(e => { delete pageCache[n]; throw e; });
+  const fetchPage = n => pageCache[n] ??= (query
+    ? (searched ??= searchAll()).then(all => ({ entries: all.slice((n - 1) * PER, n * PER), total: all.length }))
+    : readFeed(n)
+  ).catch(e => { delete pageCache[n]; searched = null; throw e; });
 
   const archiveTitle = () => {
     const [, y, m] = archiveMatch;
@@ -73,14 +91,14 @@
     //@@css
     const labels = (post.category || []).map(c => `<a class='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card panel panel-link'>
-      ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt=''/>` : ''}
+      ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt='' onerror='this.remove()'/>` : ''}
       <time class='feed-card-date' datetime='${esc(post.published.$t)}'>${date}</time>
       <h2 class='feed-card-title'><a class='panel-stretch' href='${esc(url)}'>${esc(post.title.$t || 'タイトルなし')}</a></h2>
     //@@end
     //@@suisou
     const labels = (post.category || []).map(c => `<a data-suisou-item='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card' data-suisou-tray='link' data-suisou-layout='stack gap-1'>
-      ${thumb ? `<img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt=''/>` : ''}
+      ${thumb ? `<img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt='' onerror='this.remove()'/>` : ''}
       <time data-suisou-text='fs-12' datetime='${esc(post.published.$t)}'>${date}</time>
       <h2 data-suisou-text='fs-16 fw-500'><a href='${esc(url)}' data-suisou-tray='stretch'>${esc(post.title.$t || 'タイトルなし')}</a></h2>
     //@@end
@@ -140,10 +158,8 @@
     cards.innerHTML = loadingHTML;
     cards.setAttribute('aria-busy', 'true');
     document.documentElement.dataset.listWait = '';
-    fetchPage(n).then(data => {
+    fetchPage(n).then(({ entries, total }) => {
       if (n !== current) return;
-      const entries = data.feed.entry || [];
-      const total = +data.feed['openSearch$totalResults'].$t;
       const totalPages = Math.ceil(total / PER);
       setHeading(total);
       cards.innerHTML = entries.length ? entries.map(postCardHTML).join('') : emptyHTML;

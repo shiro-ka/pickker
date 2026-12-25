@@ -1,6 +1,7 @@
 (() => {
   //@@use HOME
   //@@use PER
+  //@@use BATCH
   //@@use label
   //@@use query
   //@@use archiveMatch
@@ -11,6 +12,6 @@
   dataset.listWait = '';
   setTimeout(() => delete dataset.listWait, 5000);
   if (archiveMatch) return;
-  const url = feedURL(cur);
+  const url = feedURL(query ? 1 : cur);
   window.pickkerEarlyFeed = { url, response: fetch(url).catch(() => null) };
 })();

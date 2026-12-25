@@ -1,5 +1,6 @@
 (() => {
   const PER = 12;
+  const BATCH = 150;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   const cards = document.querySelector('.js-feed-cards');
@@ -9,10 +10,10 @@
 
   const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 
-  const label = (m => m ? decodeURIComponent(m[1]) : '')(location.pathname.match(/^\/search\/label\/([^/]+)/));
+  const label = (m => { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
   const query = new URLSearchParams(location.search).get('q') || '';
   const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
-  const feedURL = (n, more = {}) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1, ...(query && { q: query }), ...more });
+  const feedURL = (n, more = {}, size = query ? BATCH : PER) => HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': size, 'start-index': (n - 1) * size + 1, ...(query && { q: query }), ...more });
 
   const zone = archiveMatch
     ? fetch(HOME + 'feeds/posts/summary?alt=json&max-results=0')
@@ -40,10 +41,27 @@
     return fetch(url);
   };
 
+  const readFeed = async n => {
+    const r = await request(feedURL(n, archiveRange(await zone)));
+    if (!r.ok) throw new Error(`feed ${r.status}`);
+    const { feed } = await r.json();
+    return { entries: feed.entry || [], total: +feed['openSearch$totalResults'].$t };
+  };
+  const searchAll = async () => {
+    const found = [];
+    for (let n = 1; ; n++) {
+      const { entries } = await readFeed(n);
+      found.push(...entries);
+      if (entries.length < BATCH) return found;
+    }
+  };
+
+  let searched = null;
   const pageCache = {};
-  const fetchPage = n => pageCache[n] ??= zone.then(tz => request(feedURL(n, archiveRange(tz))))
-    .then(r => { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
-    .catch(e => { delete pageCache[n]; throw e; });
+  const fetchPage = n => pageCache[n] ??= (query
+    ? (searched ??= searchAll()).then(all => ({ entries: all.slice((n - 1) * PER, n * PER), total: all.length }))
+    : readFeed(n)
+  ).catch(e => { delete pageCache[n]; searched = null; throw e; });
 
   const archiveTitle = () => {
     const [, y, m] = archiveMatch;
@@ -72,7 +90,7 @@
     const date = `${+y}/${+m}/${+d}`;
     const labels = (post.category || []).map(c => `<a class='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card panel panel-link'>
-      ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt=''/>` : ''}
+      ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='${i < 4 ? 'eager' : 'lazy'}' alt='' onerror='this.remove()'/>` : ''}
       <time class='feed-card-date' datetime='${esc(post.published.$t)}'>${date}</time>
       <h2 class='feed-card-title'><a class='panel-stretch' href='${esc(url)}'>${esc(post.title.$t || 'タイトルなし')}</a></h2>
       ${labels ? `<p class='feed-card-labels'>${labels}</p>` : ''}
@@ -109,10 +127,8 @@
     cards.innerHTML = loadingHTML;
     cards.setAttribute('aria-busy', 'true');
     document.documentElement.dataset.listWait = '';
-    fetchPage(n).then(data => {
+    fetchPage(n).then(({ entries, total }) => {
       if (n !== current) return;
-      const entries = data.feed.entry || [];
-      const total = +data.feed['openSearch$totalResults'].$t;
       const totalPages = Math.ceil(total / PER);
       setHeading(total);
       cards.innerHTML = entries.length ? entries.map(postCardHTML).join('') : emptyHTML;

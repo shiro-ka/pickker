@@ -255,7 +255,7 @@
       if (!el.id) el.id = 'toc-' + i;
       const level = +el.tagName[1];
       const li = document.createElement('li');
-      li.innerHTML = `<a href='#${el.id}'>${esc(el.textContent.trim())}</a>`;
+      li.innerHTML = `<a href='#${esc(el.id)}'>${esc(el.textContent.trim())}</a>`;
       while (stack.length && stack.at(-1).level >= level) stack.pop();
       if (!stack.length) toc.append(li);
       else {
@@ -283,7 +283,7 @@
         if (h.getBoundingClientRect().top > LINE) break;
         current = h;
       }
-      const target = headings.find(h => '#' + h.id === location.hash);
+      const target = headings.find(h => new URL('#' + h.id, location.href).hash === location.hash);
       const top = target?.getBoundingClientRect().top;
       if (target && top > LINE && top < innerHeight && innerHeight + scrollY >= document.documentElement.scrollHeight - 1) current = target;
       links.forEach(a => {
@@ -405,9 +405,11 @@
         </a>
       </div>`;
     const insert = (u, a, p, d) => {
-      const text = clean(a.textContent);
+      const words = a.cloneNode(true);
+      words.querySelectorAll('img.emoji').forEach(i => i.replaceWith(i.alt));
+      const text = clean(words.textContent);
       const name = text && !sameHost(text, u) ? text : '';
-      const own = webURL(a.querySelector('img')?.getAttribute('src') || '', location.href);
+      const own = webURL(a.querySelector('img:not(.emoji)')?.getAttribute('src') || '', location.href);
       const tpl = document.createElement('template');
       tpl.innerHTML = linkCardHTML(u, {
         title: d.title || name || u.hostname,
@@ -422,7 +424,7 @@
       const c = cardCache.get(u.href);
       if (c) return insert(u, a, p, c);
       lookup(u).catch(() => ({})).then(d => {
-        cardCache.set(u.href, d);
+        if (d.title || navigator.onLine) cardCache.set(u.href, d);
         insert(u, a, p, d);
       });
     };
