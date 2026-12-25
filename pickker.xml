@@ -871,6 +871,7 @@
       }
     }
     @media (width &lt; 1024px) {
+      .site-body { align-content: start; }
       .site-header {
         position: sticky;
         top: 0;
@@ -1073,7 +1074,7 @@
                 <p><a class='button button-outline' expr:href='data:blog.homepageUrl'>ホームへ戻る</a></p>
               </article>
             <b:elseif cond='data:view.isMultipleItems'/>
-              <header class='feed-heading typeset js-feed-heading'/>
+              <header class='feed-heading typeset panel js-feed-heading'/>
               <div class='feed-cards js-feed-index'/>
               <nav aria-label='ページ' class='feed-pages js-feed-pagination'/>
             <b:else/>
@@ -1639,8 +1640,8 @@
       &lt;/article&gt;`;
     };
     const loadingHTML = `&lt;progress class='feed-loading' aria-label='\u8aad\u307f\u8fbc\u307f\u4e2d'&gt;&lt;/progress&gt;`;
-    const emptyHTML = `&lt;p class='feed-empty'&gt;\u8a18\u4e8b\u304c\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f\u3002&lt;/p&gt;`;
-    const errorHTML = `&lt;div class='feed-empty'&gt;&lt;p&gt;\u8a18\u4e8b\u3092\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002&lt;/p&gt;&lt;button type='button' class='button js-feed-retry'&gt;\u3082\u3046\u4e00\u5ea6\u8aad\u307f\u8fbc\u3080&lt;/button&gt;&lt;/div&gt;`;
+    const emptyHTML = `&lt;p class='feed-empty panel'&gt;\u8a18\u4e8b\u304c\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f\u3002&lt;/p&gt;`;
+    const errorHTML = `&lt;div class='feed-empty panel'&gt;&lt;p&gt;\u8a18\u4e8b\u3092\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002&lt;/p&gt;&lt;button type='button' class='button js-feed-retry'&gt;\u3082\u3046\u4e00\u5ea6\u8aad\u307f\u8fbc\u3080&lt;/button&gt;&lt;/div&gt;`;
 
     const pageURL = n =&gt; {
       const p = new URLSearchParams(location.search);

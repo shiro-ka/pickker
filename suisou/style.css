@@ -87,6 +87,7 @@ body {
   }
 }
 @media (width < 1024px) {
+  .site-body { align-content: start; }
   .site-header {
     position: sticky;
     top: 0;

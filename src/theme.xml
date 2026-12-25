@@ -75,7 +75,7 @@
                 <p><a class='button button-outline' expr:href='data:blog.homepageUrl'>ホームへ戻る</a></p>
               </article>
             <b:elseif cond='data:view.isMultipleItems'/>
-              <header class='feed-heading typeset js-feed-heading'/>
+              <header class='feed-heading typeset panel js-feed-heading'/>
               <div class='feed-cards js-feed-index'/>
               <nav aria-label='ページ' class='feed-pages js-feed-pagination'/>
             <b:else/>

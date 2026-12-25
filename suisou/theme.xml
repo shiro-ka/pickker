@@ -72,7 +72,7 @@
                 <p><a data-suisou-button='outline' expr:href='data:blog.homepageUrl'>ホームへ戻る</a></p>
               </article>
             <b:elseif cond='data:view.isMultipleItems'/>
-              <header class='feed-heading js-feed-heading' data-suisou-text='typeset'/>
+              <header class='feed-heading js-feed-heading' data-suisou-text='typeset' data-suisou-tray=''/>
               <div class='feed-cards js-feed-index'/>
               <nav aria-label='ページ' class='feed-pages js-feed-pagination'/>
             <b:else/>

@@ -73,8 +73,8 @@
     </article>`;
   };
   const loadingHTML = `<progress class='feed-loading' aria-label='読み込み中'></progress>`;
-  const emptyHTML = `<p class='feed-empty'>記事が見つかりませんでした。</p>`;
-  const errorHTML = `<div class='feed-empty'><p>記事を読み込めませんでした。</p><button type='button' class='button js-feed-retry'>もう一度読み込む</button></div>`;
+  const emptyHTML = `<p class='feed-empty panel'>記事が見つかりませんでした。</p>`;
+  const errorHTML = `<div class='feed-empty panel'><p>記事を読み込めませんでした。</p><button type='button' class='button js-feed-retry'>もう一度読み込む</button></div>`;
 
   const pageURL = n => {
     const p = new URLSearchParams(location.search);
