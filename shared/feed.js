@@ -1,13 +1,13 @@
 (() => {
   const PER = 12;
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  //@@use esc
 
   const cards = document.querySelector('.js-feed-cards');
   const pageNav = document.querySelector('.js-feed-pages');
   const heading = document.querySelector('.js-feed-heading');
   if (!cards || !pageNav) return;
 
-  const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
+  //@@use HOME
 
   const labelMatch = location.pathname.match(/^\/search\/label\/([^/]+)/);
   const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);

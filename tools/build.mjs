@@ -28,6 +28,12 @@ const readAsset = (dir, name) => {
 };
 const SHARED = ['theme.xml', 'app.js', 'feed.js', 'related.js'];
 const SHARED_MARK = /^[ \t]*(?:\/\/@@(css|suisou|end)|<!--@@(css|suisou|end)-->)[ \t]*$/;
+const COMMON = Object.fromEntries(readFileSync(at('shared/common.js'), 'utf8').split('\n').filter(Boolean).map(line => {
+  const m = line.match(/^const (\w+) = /);
+  if (!m) throw new Error(`shared/common.js は1行に const を1つずつ書く: ${line.slice(0, 40)}`);
+  return [m[1], line];
+}));
+const SHARED_USE = /^([ \t]*)\/\/@@use (\w+)(?=\n?$)/;
 const splitShared = (name, target) => {
   let mode = null;
   const out = readFileSync(at('shared/' + name), 'utf8').split(/(?<=\n)/).filter((line, i) => {
@@ -39,7 +45,10 @@ const splitShared = (name, target) => {
     return false;
   });
   if (mode !== null) throw new Error(`shared/${name} の @@${mode} が閉じていない`);
-  return out.join('');
+  return out.map(line => line.replace(SHARED_USE, (_, indent, key) => {
+    if (!COMMON[key]) throw new Error(`shared/${name} の @@use ${key} が shared/common.js に無い`);
+    return indent + COMMON[key];
+  })).join('');
 };
 const cssFrom = suisou => `@layer base {\n${fromSuisou(suisou)}${readFileSync(at('src/base.css'), 'utf8')}}\n\n${readFileSync(at('src/site.css'), 'utf8')}`;
 const liveSuisou = (() => {

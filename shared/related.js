@@ -1,6 +1,6 @@
 (() => {
-  const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  //@@use HOME
+  //@@use esc
   const pathOf = href => { try { return new URL(href, location.href).pathname; } catch { return href; } };
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const shown = new Set([location.pathname]);

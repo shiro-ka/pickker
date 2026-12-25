@@ -6,7 +6,7 @@
   }
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => c.querySelectorAll(s);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  //@@use esc
   const motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
   //@@css
