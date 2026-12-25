@@ -170,6 +170,9 @@ body {
 }
 .feed-empty {
   grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: var(--suisou-space-2);
   text-align: center;
 }
 .feed-pages-list {

@@ -17,12 +17,12 @@
   <link href='https://fonts.googleapis.com' rel='preconnect'/>
   <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
   <link href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&amp;display=swap' rel='stylesheet'/>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/highlight.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it@15/dist/browser/markdown-it.umd.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3/dist/markdown-it-emoji.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4/dist/markdown-it-deflist.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4/dist/markdown-it-container.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-UMsiOjbmGv1ol2vjUtOTDPN71jmOgxg9XMx1COgalJlvYvOoWBCdSHphcif+1FuY' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-Hlgz7R2Lk01L9TD3h52pc/FbF9dJ6vsMPQS5LX0wQVbWFrlwL/rgbylThVQ7lKO1' src='https://cdn.jsdelivr.net/npm/markdown-it@15.2.1/dist/browser/markdown-it.umd.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-VrYx4oau9lxBAdghWXflq9BJKorwT1XR9RlFjuWn/zezZu6V2+NB/zkLG4UlXK61' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3.1.0/dist/markdown-it-emoji.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-Pr6F8RaoTXNEMk4BeXhXXi/4PFBdVD/Xnwky8YoNcjJtNN0zWCEemWROOYp6rOZY' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4.0.0/dist/markdown-it-deflist.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   <script>(function(){var v;try{v=localStorage.theme}catch(e){}document.documentElement.dataset.theme=(v==='light'||v==='dark')?v:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
   @@STYLE:style.css@@
 &lt;/head&gt;&lt;!--</head>--&gt;

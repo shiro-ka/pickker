@@ -16,12 +16,12 @@
   &lt;style&gt;&lt;!--/*<b:skin><![CDATA[*/]]></b:skin>
   <link as='style' href='https://suisou.pages.dev/v3/suisou.css' rel='preload'/>
   <link href='https://suisou.pages.dev/fonts/font-aq-ui/font-aq-ui.css' rel='stylesheet'/>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/highlight.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it@15/dist/browser/markdown-it.umd.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3/dist/markdown-it-emoji.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4/dist/markdown-it-deflist.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4/dist/markdown-it-container.min.js'></script>
-  <script defer='defer' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-UMsiOjbmGv1ol2vjUtOTDPN71jmOgxg9XMx1COgalJlvYvOoWBCdSHphcif+1FuY' src='https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-Hlgz7R2Lk01L9TD3h52pc/FbF9dJ6vsMPQS5LX0wQVbWFrlwL/rgbylThVQ7lKO1' src='https://cdn.jsdelivr.net/npm/markdown-it@15.2.1/dist/browser/markdown-it.umd.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-VrYx4oau9lxBAdghWXflq9BJKorwT1XR9RlFjuWn/zezZu6V2+NB/zkLG4UlXK61' src='https://cdn.jsdelivr.net/npm/markdown-it-emoji@3.1.0/dist/markdown-it-emoji.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-Pr6F8RaoTXNEMk4BeXhXXi/4PFBdVD/Xnwky8YoNcjJtNN0zWCEemWROOYp6rOZY' src='https://cdn.jsdelivr.net/npm/markdown-it-deflist@4.0.0/dist/markdown-it-deflist.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
+  <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   <style>
     @import url("https://suisou.pages.dev/v3/suisou.css") layer(suisou);
 
@@ -195,6 +195,9 @@
     }
     .feed-empty {
       grid-column: 1 / -1;
+      display: grid;
+      justify-items: center;
+      gap: var(--suisou-space-2);
       text-align: center;
     }
     .feed-pages-list {
@@ -429,10 +432,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', () =&gt; {
-      renderMarkdown();
-      buildTOC();
-      setupTOCHighlight();
-      loadLinkCards();
+      for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, loadLinkCards]) {
+        try { step(); } catch (e) { console.error(e); }
+      }
     });
 
     const embedOf = href =&gt; {
@@ -500,7 +502,8 @@
             if (lang &amp;&amp; window.hljs.getLanguage(lang)) return window.hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
             return lang ? '' : window.hljs.highlightAuto(code).value;
           },
-        }).use(window.markdownitEmoji).use(cjkEmphasis);
+        }).use(cjkEmphasis);
+        if (window.markdownitEmoji) md.use(window.markdownitEmoji);
         if (window.markdownitDeflist) md.use(window.markdownitDeflist);
         if (window.markdownitContainer) {
           md.use(window.markdownitContainer, 'details', {
@@ -768,7 +771,9 @@
     };
 
     const cache = {};
-    const fetchPage = n =&gt; cache[n] ??= fetch(feedURL(n)).then(r =&gt; r.json());
+    const fetchPage = n =&gt; cache[n] ??= fetch(feedURL(n))
+      .then(r =&gt; { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
+      .catch(e =&gt; { delete cache[n]; throw e; });
 
     const archiveTitle = () =&gt; {
       const [, y, m] = archiveMatch;
@@ -804,6 +809,7 @@
     };
     const loadingHTML = `&lt;progress class='feed-loading' aria-label='\u8aad\u307f\u8fbc\u307f\u4e2d'&gt;&lt;/progress&gt;`;
     const emptyHTML = `&lt;p class='feed-empty'&gt;\u8a18\u4e8b\u304c\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f\u3002&lt;/p&gt;`;
+    const errorHTML = `&lt;div class='feed-empty'&gt;&lt;p&gt;\u8a18\u4e8b\u3092\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002&lt;/p&gt;&lt;button type='button' data-suisou-button='' class='js-feed-retry'&gt;\u3082\u3046\u4e00\u5ea6\u8aad\u307f\u8fbc\u3080&lt;/button&gt;&lt;/div&gt;`;
 
     const pageURL = n =&gt; {
       const p = new URLSearchParams(location.search);
@@ -826,28 +832,32 @@
       ).join('') + '&lt;/ul&gt;';
     };
 
+    let current = 0;
     const loadPage = n =&gt; {
+      current = n;
       grid.innerHTML = loadingHTML;
       grid.setAttribute('aria-busy', 'true');
       fetchPage(n).then(data =&gt; {
+        if (n !== current) return;
         const entries = data.feed.entry || [];
         const total = +data.feed['openSearch$totalResults'].$t;
         const totalPages = Math.ceil(total / PER);
         setHeading(total);
         grid.innerHTML = entries.length ? entries.map(cardHTML).join('') : emptyHTML;
         pag.innerHTML = pagHTML(n, totalPages);
-        if (n &gt; 1) fetchPage(n - 1);
-        if (n &lt; totalPages) fetchPage(n + 1);
+        if (n &gt; 1) fetchPage(n - 1).catch(() =&gt; {});
+        if (n &lt; totalPages) fetchPage(n + 1).catch(() =&gt; {});
       }).catch(() =&gt; {
-        grid.innerHTML = emptyHTML;
+        if (n !== current) return;
+        grid.innerHTML = errorHTML;
         pag.innerHTML = '';
-      }).finally(() =&gt; grid.removeAttribute('aria-busy'));
+      }).finally(() =&gt; { if (n === current) grid.removeAttribute('aria-busy'); });
     };
     const go = n =&gt; { history.pushState({ page: n }, '', pageURL(n)); loadPage(n); scrollTo(0, 0); };
 
     pag.addEventListener('mouseover', e =&gt; {
       const a = e.target.closest('.js-pg');
-      if (a) fetchPage(+a.dataset.page);
+      if (a) fetchPage(+a.dataset.page).catch(() =&gt; {});
     });
     pag.addEventListener('click', e =&gt; {
       const a = e.target.closest('.js-pg');
@@ -855,9 +865,13 @@
       e.preventDefault();
       go(+a.dataset.page);
     });
+    grid.addEventListener('click', e =&gt; {
+      if (e.target.closest('.js-feed-retry')) loadPage(current);
+    });
     addEventListener('popstate', e =&gt; { loadPage(e.state?.page || 1); scrollTo(0, 0); });
 
-    const cur = +new URLSearchParams(location.search).get('page') || 1;
+    const pageOf = s =&gt; { const n = Number(s); return Number.isInteger(n) &amp;&amp; n &gt;= 1 ? n : 1; };
+    const cur = pageOf(new URLSearchParams(location.search).get('page'));
     history.replaceState({ page: cur }, '');
     loadPage(cur);
   })();

@@ -22,13 +22,13 @@ const FEED = {
 
 const unescape = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
 
-function run(dir, url, feed = FEED) {
+function run(dir, url, feed = FEED, fetchImpl = null) {
   const u = new URL(url);
   const requested = [];
   const el = () => {
     const n = {
-      dataset: {}, innerHTML: '', kids: [], _text: '',
-      addEventListener() {}, append(...c) { n.kids.push(...c); }, remove() { n.removed = true; }, setAttribute() {}, removeAttribute() {},
+      dataset: {}, innerHTML: '', kids: [], _text: '', ls: {},
+      addEventListener(t, f) { n.ls[t] = f; }, append(...c) { n.kids.push(...c); }, remove() { n.removed = true; }, setAttribute() {}, removeAttribute() {},
     };
     Object.defineProperty(n, 'textContent', {
       get: () => n._text,
@@ -47,14 +47,16 @@ function run(dir, url, feed = FEED) {
     },
     location: { pathname: u.pathname, search: u.search, origin: u.origin, href: url },
     history: { pushState() {}, replaceState() {} },
-    fetch: f => (requested.push(f), Promise.resolve({ ok: true, json: () => Promise.resolve(feed) })),
+    fetch: f => (requested.push(f), fetchImpl ? fetchImpl(f) : Promise.resolve({ ok: true, json: () => Promise.resolve(feed) })),
     URL, URLSearchParams, Date, Math, console,
     scrollTo() {}, addEventListener() {},
   };
   vm.createContext(sandbox);
   vm.runInContext(read(dir, 'feed.js'), sandbox);
 
+  const wait = (ms = 10) => new Promise(r => setTimeout(r, ms));
   return new Promise(r => setTimeout(() => r({
+    nodes, requested, wait,
     feed: decodeURIComponent(requested[0] || ''),
     heading: nodes['.js-feed-heading'].kids.map(k => k.textContent).join(' / '),
     pages: [...nodes['.js-feed-pagination'].innerHTML.matchAll(/href='([^']*)'/g)].map(m => unescape(m[1])),
@@ -100,6 +102,27 @@ for (const dir of ['src', 'suisou']) {
   }
   const quote = await run(dir, "https://example.com/search/x'a='1'", { feed: { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], category: [{ term: "Tom's" }] }] } });
   check(`${dir} パスの ' がページ送りの属性から出ない`, quote.pages.length > 0 && quote.pages.every(h => h.startsWith("/search/x'a='1'")), true);
+  const negative = await run(dir, 'https://example.com/?page=-1');
+  check(`${dir} ?page=-1 は1ページ目`, negative.feed, `${BASE}?${Q}1`);
+
+  let calls = 0;
+  const flaky = await run(dir, 'https://example.com/', FEED, () => ++calls === 1 ? Promise.resolve({ ok: false, status: 500 }) : Promise.resolve({ ok: true, json: () => Promise.resolve(FEED) }));
+  check(`${dir} 失敗のときは読み込めなかったと出す`, flaky.nodes['.js-feed-index'].innerHTML.includes('js-feed-retry'), true);
+  flaky.nodes['.js-feed-index'].ls.click({ target: { closest: s => s === '.js-feed-retry' ? {} : null } });
+  await flaky.wait();
+  check(`${dir} もう一度で取り直す`, flaky.requested.length >= 2 && flaky.nodes['.js-feed-index'].innerHTML.includes('テスト記事'), true);
+
+  const byStart = f => { const i = +new URL(f).searchParams.get('start-index'); return { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], title: { $t: `start ${i}` } }] }; };
+  const slow = await run(dir, 'https://example.com/', FEED, f => {
+    const i = +new URL(f).searchParams.get('start-index');
+    const ms = i === 109 ? 60 : 1;
+    return new Promise(r => setTimeout(() => r({ ok: true, json: () => Promise.resolve({ feed: { ...byStart(f), 'openSearch$totalResults': { $t: '300' } } }) }), ms));
+  });
+  await slow.wait();
+  const click = n => slow.nodes['.js-feed-pagination'].ls.click({ preventDefault() {}, target: { closest: s => s === '.js-pg' ? { dataset: { page: String(n) } } : null } });
+  click(10); click(2);
+  await slow.wait(120);
+  check(`${dir} 遅い10ページ目が、あとで押した2ページ目を上書きしない`, slow.nodes['.js-feed-index'].innerHTML.includes('start 13'), true);
   check(`${dir} ラベルの ' がリンクで切れない`, /href='https:\/\/example\.com\/search\/label\/Tom&#39;s'/.test(quote.grid), true);
 }
 
@@ -107,4 +130,4 @@ if (failed) {
   console.error(`✗ ${failed} 件が期待と違う`);
   process.exit(1);
 }
-console.log(`✓ feed.js (src・suisou) の ${cases.length * 2 + 4} 件が期待どおり`);
+console.log('✓ feed.js (src・suisou) が期待どおり');

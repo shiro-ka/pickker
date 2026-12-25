@@ -30,7 +30,9 @@
   };
 
   const cache = {};
-  const fetchPage = n => cache[n] ??= fetch(feedURL(n)).then(r => r.json());
+  const fetchPage = n => cache[n] ??= fetch(feedURL(n))
+    .then(r => { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
+    .catch(e => { delete cache[n]; throw e; });
 
   const archiveTitle = () => {
     const [, y, m] = archiveMatch;
@@ -66,6 +68,7 @@
   };
   const loadingHTML = `<progress class='feed-loading' aria-label='読み込み中'></progress>`;
   const emptyHTML = `<p class='feed-empty'>記事が見つかりませんでした。</p>`;
+  const errorHTML = `<div class='feed-empty'><p>記事を読み込めませんでした。</p><button type='button' data-suisou-button='' class='js-feed-retry'>もう一度読み込む</button></div>`;
 
   const pageURL = n => {
     const p = new URLSearchParams(location.search);
@@ -88,28 +91,32 @@
     ).join('') + '</ul>';
   };
 
+  let current = 0;
   const loadPage = n => {
+    current = n;
     grid.innerHTML = loadingHTML;
     grid.setAttribute('aria-busy', 'true');
     fetchPage(n).then(data => {
+      if (n !== current) return;
       const entries = data.feed.entry || [];
       const total = +data.feed['openSearch$totalResults'].$t;
       const totalPages = Math.ceil(total / PER);
       setHeading(total);
       grid.innerHTML = entries.length ? entries.map(cardHTML).join('') : emptyHTML;
       pag.innerHTML = pagHTML(n, totalPages);
-      if (n > 1) fetchPage(n - 1);
-      if (n < totalPages) fetchPage(n + 1);
+      if (n > 1) fetchPage(n - 1).catch(() => {});
+      if (n < totalPages) fetchPage(n + 1).catch(() => {});
     }).catch(() => {
-      grid.innerHTML = emptyHTML;
+      if (n !== current) return;
+      grid.innerHTML = errorHTML;
       pag.innerHTML = '';
-    }).finally(() => grid.removeAttribute('aria-busy'));
+    }).finally(() => { if (n === current) grid.removeAttribute('aria-busy'); });
   };
   const go = n => { history.pushState({ page: n }, '', pageURL(n)); loadPage(n); scrollTo(0, 0); };
 
   pag.addEventListener('mouseover', e => {
     const a = e.target.closest('.js-pg');
-    if (a) fetchPage(+a.dataset.page);
+    if (a) fetchPage(+a.dataset.page).catch(() => {});
   });
   pag.addEventListener('click', e => {
     const a = e.target.closest('.js-pg');
@@ -117,9 +124,13 @@
     e.preventDefault();
     go(+a.dataset.page);
   });
+  grid.addEventListener('click', e => {
+    if (e.target.closest('.js-feed-retry')) loadPage(current);
+  });
   addEventListener('popstate', e => { loadPage(e.state?.page || 1); scrollTo(0, 0); });
 
-  const cur = +new URLSearchParams(location.search).get('page') || 1;
+  const pageOf = s => { const n = Number(s); return Number.isInteger(n) && n >= 1 ? n : 1; };
+  const cur = pageOf(new URLSearchParams(location.search).get('page'));
   history.replaceState({ page: cur }, '');
   loadPage(cur);
 })();

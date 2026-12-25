@@ -41,10 +41,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    renderMarkdown();
-    buildTOC();
-    setupTOCHighlight();
-    loadLinkCards();
+    for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, loadLinkCards]) {
+      try { step(); } catch (e) { console.error(e); }
+    }
   });
 
   const embedOf = href => {
@@ -112,7 +111,8 @@
           if (lang && window.hljs.getLanguage(lang)) return window.hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
           return lang ? '' : window.hljs.highlightAuto(code).value;
         },
-      }).use(window.markdownitEmoji).use(cjkEmphasis);
+      }).use(cjkEmphasis);
+      if (window.markdownitEmoji) md.use(window.markdownitEmoji);
       if (window.markdownitDeflist) md.use(window.markdownitDeflist);
       if (window.markdownitContainer) {
         md.use(window.markdownitContainer, 'details', {
