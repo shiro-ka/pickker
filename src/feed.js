@@ -10,27 +10,32 @@
   const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 
   const labelMatch = location.pathname.match(/^\/search\/label\/([^/]+)/);
-  const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/$/);
+  const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
   const label = labelMatch ? decodeURIComponent(labelMatch[1]) : '';
   const query = new URLSearchParams(location.search).get('q') || '';
 
-  const feedURL = n => {
+  const zone = archiveMatch
+    ? fetch(HOME + 'feeds/posts/summary?alt=json&max-results=0')
+      .then(r => r.json())
+      .then(d => (d.feed.updated.$t.match(/(?:[+-]\d\d:\d\d|Z)$/) || ['Z'])[0])
+      .catch(() => 'Z')
+    : Promise.resolve('');
+
+  const feedURL = (n, tz) => {
     const base = HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '');
     const p = new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1 });
     if (query) p.set('q', query);
     if (archiveMatch) {
       const [, y, m] = archiveMatch;
-      const from = m ? new Date(Date.UTC(+y, +m - 1, 1)) : new Date(Date.UTC(+y, 0, 1));
-      const to = m ? new Date(Date.UTC(+y, +m, 1)) : new Date(Date.UTC(+y + 1, 0, 1));
-      const iso = d => d.toISOString().replace(/\.\d+Z$/, '');
-      p.set('published-min', iso(from));
-      p.set('published-max', iso(to));
+      const day = (y, m) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-01T00:00:00${tz}`;
+      p.set('published-min', m ? day(+y, +m) : day(+y, 1));
+      p.set('published-max', m ? (+m === 12 ? day(+y + 1, 1) : day(+y, +m + 1)) : day(+y + 1, 1));
     }
     return base + '?' + p;
   };
 
   const cache = {};
-  const fetchPage = n => cache[n] ??= fetch(feedURL(n))
+  const fetchPage = n => cache[n] ??= zone.then(tz => fetch(feedURL(n, tz)))
     .then(r => { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
     .catch(e => { delete cache[n]; throw e; });
 
@@ -57,7 +62,8 @@
   const cardHTML = p => {
     const url = p.link.find(l => l.rel === 'alternate').href;
     const thumb = (p.media$thumbnail?.url || '').replace(/\/s\d+[^/]*\//, '/s0/').replace(/=s\d+\S*$/, '=s0');
-    const date = new Date(p.published.$t).toLocaleDateString('ja-JP');
+    const [y, m, d] = p.published.$t.slice(0, 10).split('-');
+    const date = `${+y}/${+m}/${+d}`;
     const labels = (p.category || []).map(c => `<a class='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'>${esc(c.term)}</a>`).join('');
     return `<article class='feed-card panel panel-link'>
       ${thumb ? `<img class='feed-card-image panel-bleed' src='${esc(thumb)}' loading='lazy' alt=''/>` : ''}

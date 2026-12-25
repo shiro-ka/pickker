@@ -267,12 +267,17 @@
     const headings = [...$$('.js-post-body :is(h2, h3, h4)')];
     if (!headings.length) return;
     const LINE = 225;
-    const passed = new Map();
     let lastActive = null;
 
     const update = () => {
       let current = null;
-      headings.forEach(h => { if (passed.get(h)) current = h; });
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top > LINE) break;
+        current = h;
+      }
+      const target = headings.find(h => '#' + h.id === location.hash);
+      const top = target?.getBoundingClientRect().top;
+      if (target && top > LINE && top < innerHeight && innerHeight + scrollY >= document.documentElement.scrollHeight - 1) current = target;
       links.forEach(a => {
         const on = !!current && a.getAttribute('href') === '#' + current.id;
         a.toggleAttribute('aria-current', on);
@@ -283,11 +288,10 @@
         }
       });
     };
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => passed.set(e.target, e.boundingClientRect.top <= LINE));
-      update();
-    }, { rootMargin: `-${LINE}px 0px 0px 0px` });
+    const io = new IntersectionObserver(update, { rootMargin: `-${LINE}px 0px 0px 0px` });
     headings.forEach(h => io.observe(h));
+    addEventListener('scrollend', update);
+    addEventListener('hashchange', update);
   }
 
   function loadLinkCards() {

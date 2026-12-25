@@ -86,7 +86,9 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   accent-color: var(--color-accent);
+  overflow-wrap: break-word;
 }
+:where(body :is(code, kbd, samp, pre)) { overflow-wrap: anywhere; }
 :where(body) :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol, pre) { margin: 0; }
 :where(body) :where(ul, ol) { padding-inline-start: 0; }
 :where(body) :where(img, svg, video, canvas) {
@@ -152,6 +154,7 @@ dialog:not([open]) { display: none; }
 .typeset :where(small) { font-size: var(--fs-12); line-height: calc(var(--lh-12) + 0.25rem); }
 .typeset :where(strong, b) { font-weight: 700; }
 .typeset > :where(* + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-2); }
+.typeset :where(:is(.notice, li, dd, blockquote) > * + :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, figure, hr, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-2); }
 .typeset > :where(* + :is(table, blockquote, pre, figure, img, video, details), :is(table, blockquote, pre, figure, img, video, details) + :is(p, ul, ol, dl, pre, blockquote, table, figure, div, section, article, aside, details, img, video)) { margin-block-start: var(--space-4); }
 .typeset > :where(* + :is(h1, h2, h3, h4, h5, h6)) { margin-block-start: var(--space-3); }
 .typeset > :where(* + h2) { margin-block-start: var(--space-5); }
@@ -254,11 +257,17 @@ dialog:not([open]) { display: none; }
 .typeset :where(code) {
   font-family: var(--font-mono);
   font-size: 0.9em;
-  white-space: nowrap;
   background: var(--color-item);
   border-radius: var(--radius-small);
   padding: 0 var(--space-1);
 }
+.typeset :where(:not(pre) > code) {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  vertical-align: bottom;
+}
+.typeset :where(table) :where(code) { white-space: nowrap; }
 .typeset :where(pre) {
   font-family: var(--font-mono);
   font-size: var(--fs-12);
@@ -790,7 +799,11 @@ body {
   min-height: 0;
   overflow-y: auto;
 }
-.side-labels { flex: none; }
+.side-labels {
+  flex: none;
+  max-height: 30dvh;
+  overflow-y: auto;
+}
 .side-toc + .side-labels { margin-block-start: var(--space-3); }
 .side-label-list,
 .post-labels,

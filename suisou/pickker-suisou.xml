@@ -78,7 +78,11 @@
       min-height: 0;
       overflow-y: auto;
     }
-    .side-labels { flex: none; }
+    .side-labels {
+      flex: none;
+      max-height: 30dvh;
+      overflow-y: auto;
+    }
     .side-toc + .side-labels { margin-block-start: var(--suisou-space-3); }
     .side-label-list,
     .post-labels,
@@ -219,6 +223,7 @@
     .site-footer a { user-select: none; }
 
     .image-modal {
+      width: fit-content;
       max-width: 95vw;
       max-height: 95dvh;
     }
@@ -645,12 +650,17 @@
       const headings = [...$$('.js-post-body :is(h2, h3, h4)')];
       if (!headings.length) return;
       const LINE = 225;
-      const passed = new Map();
       let lastActive = null;
 
       const update = () =&gt; {
         let current = null;
-        headings.forEach(h =&gt; { if (passed.get(h)) current = h; });
+        for (const h of headings) {
+          if (h.getBoundingClientRect().top &gt; LINE) break;
+          current = h;
+        }
+        const target = headings.find(h =&gt; '#' + h.id === location.hash);
+        const top = target?.getBoundingClientRect().top;
+        if (target &amp;&amp; top &gt; LINE &amp;&amp; top &lt; innerHeight &amp;&amp; innerHeight + scrollY &gt;= document.documentElement.scrollHeight - 1) current = target;
         links.forEach(a =&gt; {
           const on = !!current &amp;&amp; a.getAttribute('href') === '#' + current.id;
           a.toggleAttribute('aria-current', on);
@@ -661,11 +671,10 @@
           }
         });
       };
-      const io = new IntersectionObserver(entries =&gt; {
-        entries.forEach(e =&gt; passed.set(e.target, e.boundingClientRect.top &lt;= LINE));
-        update();
-      }, { rootMargin: `-${LINE}px 0px 0px 0px` });
+      const io = new IntersectionObserver(update, { rootMargin: `-${LINE}px 0px 0px 0px` });
       headings.forEach(h =&gt; io.observe(h));
+      addEventListener('scrollend', update);
+      addEventListener('hashchange', update);
     }
 
     function loadLinkCards() {
@@ -751,27 +760,32 @@
     const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 
     const labelMatch = location.pathname.match(/^\/search\/label\/([^/]+)/);
-    const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/$/);
+    const archiveMatch = location.pathname.match(/^\/(\d{4})(?:\/(\d{2}))?\/?$/);
     const label = labelMatch ? decodeURIComponent(labelMatch[1]) : '';
     const query = new URLSearchParams(location.search).get('q') || '';
 
-    const feedURL = n =&gt; {
+    const zone = archiveMatch
+      ? fetch(HOME + 'feeds/posts/summary?alt=json&amp;max-results=0')
+        .then(r =&gt; r.json())
+        .then(d =&gt; (d.feed.updated.$t.match(/(?:[+-]\d\d:\d\d|Z)$/) || ['Z'])[0])
+        .catch(() =&gt; 'Z')
+      : Promise.resolve('');
+
+    const feedURL = (n, tz) =&gt; {
       const base = HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '');
       const p = new URLSearchParams({ alt: 'json', 'max-results': PER, 'start-index': (n - 1) * PER + 1 });
       if (query) p.set('q', query);
       if (archiveMatch) {
         const [, y, m] = archiveMatch;
-        const from = m ? new Date(Date.UTC(+y, +m - 1, 1)) : new Date(Date.UTC(+y, 0, 1));
-        const to = m ? new Date(Date.UTC(+y, +m, 1)) : new Date(Date.UTC(+y + 1, 0, 1));
-        const iso = d =&gt; d.toISOString().replace(/\.\d+Z$/, '');
-        p.set('published-min', iso(from));
-        p.set('published-max', iso(to));
+        const day = (y, m) =&gt; `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-01T00:00:00${tz}`;
+        p.set('published-min', m ? day(+y, +m) : day(+y, 1));
+        p.set('published-max', m ? (+m === 12 ? day(+y + 1, 1) : day(+y, +m + 1)) : day(+y + 1, 1));
       }
       return base + '?' + p;
     };
 
     const cache = {};
-    const fetchPage = n =&gt; cache[n] ??= fetch(feedURL(n))
+    const fetchPage = n =&gt; cache[n] ??= zone.then(tz =&gt; fetch(feedURL(n, tz)))
       .then(r =&gt; { if (!r.ok) throw new Error(`feed ${r.status}`); return r.json(); })
       .catch(e =&gt; { delete cache[n]; throw e; });
 
@@ -798,7 +812,8 @@
     const cardHTML = p =&gt; {
       const url = p.link.find(l =&gt; l.rel === 'alternate').href;
       const thumb = (p.media$thumbnail?.url || '').replace(/\/s\d+[^/]*\//, '/s0/').replace(/=s\d+\S*$/, '=s0');
-      const date = new Date(p.published.$t).toLocaleDateString('ja-JP');
+      const [y, m, d] = p.published.$t.slice(0, 10).split('-');
+      const date = `${+y}/${+m}/${+d}`;
       const labels = (p.category || []).map(c =&gt; `&lt;a data-suisou-item='tag' href='${esc(HOME + 'search/label/' + encodeURIComponent(c.term))}'&gt;${esc(c.term)}&lt;/a&gt;`).join('');
       return `&lt;article class='feed-card' data-suisou-tray='link' data-suisou-layout='stack gap-1'&gt;
         ${thumb ? `&lt;img class='feed-card-image' data-suisou-tray='bleed' src='${esc(thumb)}' loading='lazy' alt=''/&gt;` : ''}

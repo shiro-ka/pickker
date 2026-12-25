@@ -53,7 +53,11 @@ body {
   min-height: 0;
   overflow-y: auto;
 }
-.side-labels { flex: none; }
+.side-labels {
+  flex: none;
+  max-height: 30dvh;
+  overflow-y: auto;
+}
 .side-toc + .side-labels { margin-block-start: var(--suisou-space-3); }
 .side-label-list,
 .post-labels,
@@ -194,6 +198,7 @@ body {
 .site-footer a { user-select: none; }
 
 .image-modal {
+  width: fit-content;
   max-width: 95vw;
   max-height: 95dvh;
 }

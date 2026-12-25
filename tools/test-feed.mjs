@@ -9,6 +9,7 @@ const read = (dir, name) => readFileSync(join(ROOT, dir, name), 'utf8');
 
 const FEED = {
   feed: {
+    updated: { $t: '2026-12-25T13:12:32.784+09:00' },
     'openSearch$totalResults': { $t: '30' },
     entry: [{
       link: [{ rel: 'alternate', href: 'https://example.com/2026/04/post.html' }],
@@ -57,7 +58,7 @@ function run(dir, url, feed = FEED, fetchImpl = null) {
   const wait = (ms = 10) => new Promise(r => setTimeout(r, ms));
   return new Promise(r => setTimeout(() => r({
     nodes, requested, wait,
-    feed: decodeURIComponent(requested[0] || ''),
+    feed: decodeURIComponent(requested.find(f => f.includes('start-index')) || ''),
     heading: nodes['.js-feed-heading'].kids.map(k => k.textContent).join(' / '),
     pages: [...nodes['.js-feed-pagination'].innerHTML.matchAll(/href='([^']*)'/g)].map(m => unescape(m[1])),
     pagHTML: nodes['.js-feed-pagination'].innerHTML,
@@ -80,10 +81,14 @@ const cases = [
     feed: `${BASE}?${Q}25&q=pico`, heading: '“pico” の検索結果 / 30 件',
     pages: ['/search?q=pico', '/search?q=pico&page=2', '/search?q=pico&page=3'] }],
   ['月アーカイブ', 'https://example.com/2026/04/', {
-    feed: `${BASE}?${Q}1&published-min=2026-04-01T00:00:00&published-max=2026-05-01T00:00:00`, heading: '2026年4月の記事 / 30 件',
+    feed: `${BASE}?${Q}1&published-min=2026-04-01T00:00:00+09:00&published-max=2026-05-01T00:00:00+09:00`, heading: '2026年4月の記事 / 30 件',
     pages: ['/2026/04/', '/2026/04/?page=2', '/2026/04/?page=3'] }],
+  ['月アーカイブ(末尾の / なし)', 'https://example.com/2026/04', {
+    feed: `${BASE}?${Q}1&published-min=2026-04-01T00:00:00+09:00&published-max=2026-05-01T00:00:00+09:00`, heading: '2026年4月の記事 / 30 件' }],
+  ['12月のアーカイブ', 'https://example.com/2026/12/', {
+    feed: `${BASE}?${Q}1&published-min=2026-12-01T00:00:00+09:00&published-max=2027-01-01T00:00:00+09:00`, heading: '2026年12月の記事 / 30 件' }],
   ['年アーカイブ', 'https://example.com/2026/', {
-    feed: `${BASE}?${Q}1&published-min=2026-01-01T00:00:00&published-max=2027-01-01T00:00:00`, heading: '2026年の記事 / 30 件',
+    feed: `${BASE}?${Q}1&published-min=2026-01-01T00:00:00+09:00&published-max=2027-01-01T00:00:00+09:00`, heading: '2026年の記事 / 30 件',
     pages: ['/2026/', '/2026/?page=2', '/2026/?page=3'] }],
 ];
 
@@ -102,6 +107,8 @@ for (const dir of ['src', 'suisou']) {
   }
   const quote = await run(dir, "https://example.com/search/x'a='1'", { feed: { ...FEED.feed, entry: [{ ...FEED.feed.entry[0], category: [{ term: "Tom's" }] }] } });
   check(`${dir} パスの ' がページ送りの属性から出ない`, quote.pages.length > 0 && quote.pages.every(h => h.startsWith("/search/x'a='1'")), true);
+  const home = await run(dir, 'https://example.com/');
+  check(`${dir} カードの日付は記事の日付のまま`, home.grid.includes('>2026/4/1</time>'), true);
   const negative = await run(dir, 'https://example.com/?page=-1');
   check(`${dir} ?page=-1 は1ページ目`, negative.feed, `${BASE}?${Q}1`);
 
