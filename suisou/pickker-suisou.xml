@@ -116,6 +116,19 @@
       .post-body :is(h2, h3, h4) { scroll-margin-top: 5rem; }
     }
 
+    .post-body .table-scroll {
+      display: block;
+      overflow-x: auto;
+    }
+    .post-body .table-scroll:focus-visible {
+      outline: 2px solid var(--suisou-color-accent);
+      outline-offset: 2px;
+    }
+    :is(.post-labels, .side-label-list, .feed-card-labels) &gt; a {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
     .post-body img.emoji {
       display: inline;
       width: 1em;
@@ -430,7 +443,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () =&gt; {
-      for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
+      for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, setupWideTables, markZoomable, loadLinkCards]) {
         try { step(); } catch (e) { console.error(e); }
       }
     });
@@ -618,6 +631,12 @@
       if (window.twemoji) window.twemoji.parse(el, { base: 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/' });
     }
 
+    const wordsOf = el =&gt; {
+      const words = el.cloneNode(true);
+      words.querySelectorAll('img.emoji').forEach(i =&gt; i.replaceWith(i.alt));
+      return words.textContent.replace(/\s+/g, ' ').trim();
+    };
+
     function buildTOC() {
       const body = $('.js-post-body');
       const toc = $('.js-toc');
@@ -632,7 +651,7 @@
         if (!el.id) el.id = 'toc-' + i;
         const level = +el.tagName[1];
         const li = document.createElement('li');
-        li.innerHTML = `&lt;a href='#${esc(el.id)}'&gt;${esc(el.textContent.trim())}&lt;/a&gt;`;
+        li.innerHTML = `&lt;a href='#${esc(el.id)}'&gt;${esc(wordsOf(el))}&lt;/a&gt;`;
         while (stack.length &amp;&amp; stack.at(-1).level &gt;= level) stack.pop();
         if (!stack.length) toc.append(li);
         else {
@@ -681,6 +700,28 @@
 
     function markCarousel() {
       $$('.js-post-body figure.carousel').forEach(f =&gt; f.setAttribute('data-suisou-layout', 'carousel'));
+    }
+
+    function setupWideTables() {
+      const tables = [...$$('.js-post-body table')];
+      if (!tables.length) return;
+      const fit = table =&gt; {
+        const box = getComputedStyle(table.parentElement);
+        const room = table.parentElement.clientWidth - parseFloat(box.paddingInlineStart) - parseFloat(box.paddingInlineEnd);
+        if (room &lt;= 0) return;
+        table.classList.toggle('table-scroll', false);
+        const wide = table.offsetWidth &gt; Math.ceil(room);
+        table.classList.toggle('table-scroll', wide);
+        if (wide) table.setAttribute('tabindex', '0'); else table.removeAttribute('tabindex');
+      };
+      const widths = new Map();
+      const ro = new ResizeObserver(entries =&gt; entries.forEach(({ target, contentRect }) =&gt; {
+        if (widths.get(target) === contentRect.width) return;
+        widths.set(target, contentRect.width);
+        tables.filter(t =&gt; t.parentElement === target).forEach(fit);
+      }));
+      new Set(tables.map(t =&gt; t.parentElement)).forEach(p =&gt; ro.observe(p));
+      document.fonts?.ready.then(() =&gt; tables.forEach(fit));
     }
 
     function markZoomable() {
@@ -782,9 +823,7 @@
           &lt;/a&gt;
         &lt;/div&gt;`;
       const insert = (u, a, p, d) =&gt; {
-        const words = a.cloneNode(true);
-        words.querySelectorAll('img.emoji').forEach(i =&gt; i.replaceWith(i.alt));
-        const text = clean(words.textContent);
+        const text = wordsOf(a);
         const name = text &amp;&amp; !sameHost(text, u) ? text : '';
         const own = webURL(a.querySelector('img:not(.emoji)')?.getAttribute('src') || '', location.href);
         const tpl = document.createElement('template');

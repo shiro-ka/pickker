@@ -125,6 +125,19 @@ body {
   .post-body :is(h2, h3, h4) { scroll-margin-top: 5rem; }
 }
 
+.post-body .table-scroll {
+  display: block;
+  overflow-x: auto;
+}
+.post-body .table-scroll:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+:is(.post-labels, .side-label-list, .feed-card-labels) > a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .post-body img.emoji {
   display: inline;
   width: 1em;

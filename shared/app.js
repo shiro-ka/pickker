@@ -69,10 +69,10 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     //@@css
-    for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
+    for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, setupWideTables, markZoomable, loadLinkCards]) {
     //@@end
     //@@suisou
-    for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, markZoomable, loadLinkCards]) {
+    for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, setupWideTables, markZoomable, loadLinkCards]) {
     //@@end
       try { step(); } catch (e) { console.error(e); }
     }
@@ -266,6 +266,12 @@
     if (window.twemoji) window.twemoji.parse(el, { base: 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/' });
   }
 
+  const wordsOf = el => {
+    const words = el.cloneNode(true);
+    words.querySelectorAll('img.emoji').forEach(i => i.replaceWith(i.alt));
+    return words.textContent.replace(/\s+/g, ' ').trim();
+  };
+
   function buildTOC() {
     const body = $('.js-post-body');
     const toc = $('.js-toc');
@@ -280,7 +286,7 @@
       if (!el.id) el.id = 'toc-' + i;
       const level = +el.tagName[1];
       const li = document.createElement('li');
-      li.innerHTML = `<a href='#${esc(el.id)}'>${esc(el.textContent.trim())}</a>`;
+      li.innerHTML = `<a href='#${esc(el.id)}'>${esc(wordsOf(el))}</a>`;
       while (stack.length && stack.at(-1).level >= level) stack.pop();
       if (!stack.length) toc.append(li);
       else {
@@ -333,6 +339,28 @@
   }
 
   //@@end
+  function setupWideTables() {
+    const tables = [...$$('.js-post-body table')];
+    if (!tables.length) return;
+    const fit = table => {
+      const box = getComputedStyle(table.parentElement);
+      const room = table.parentElement.clientWidth - parseFloat(box.paddingInlineStart) - parseFloat(box.paddingInlineEnd);
+      if (room <= 0) return;
+      table.classList.toggle('table-scroll', false);
+      const wide = table.offsetWidth > Math.ceil(room);
+      table.classList.toggle('table-scroll', wide);
+      if (wide) table.setAttribute('tabindex', '0'); else table.removeAttribute('tabindex');
+    };
+    const widths = new Map();
+    const ro = new ResizeObserver(entries => entries.forEach(({ target, contentRect }) => {
+      if (widths.get(target) === contentRect.width) return;
+      widths.set(target, contentRect.width);
+      tables.filter(t => t.parentElement === target).forEach(fit);
+    }));
+    new Set(tables.map(t => t.parentElement)).forEach(p => ro.observe(p));
+    document.fonts?.ready.then(() => tables.forEach(fit));
+  }
+
   function markZoomable() {
     if (modal) $$('.js-post-body img').forEach(img => { if (zoomable(img)) img.tabIndex = 0; });
   }
@@ -447,9 +475,7 @@
         </a>
       </div>`;
     const insert = (u, a, p, d) => {
-      const words = a.cloneNode(true);
-      words.querySelectorAll('img.emoji').forEach(i => i.replaceWith(i.alt));
-      const text = clean(words.textContent);
+      const text = wordsOf(a);
       const name = text && !sameHost(text, u) ? text : '';
       const own = webURL(a.querySelector('img:not(.emoji)')?.getAttribute('src') || '', location.href);
       const tpl = document.createElement('template');
