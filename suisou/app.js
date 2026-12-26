@@ -433,15 +433,18 @@
           ${d.image ? `<img class='link-card-image' data-suisou-item='media-tail' src='${esc(d.image)}' alt='' loading='lazy' onerror='this.remove()'/>` : ''}
         </a>
       </div>`;
+    const readable = s => clean(s.replace(/(?:%[0-9a-f]{2})+/gi, m => { try { return decodeURI(m); } catch { return m; } }));
+    const placeOf = u => readable(u.pathname + u.search + u.hash).replace(/\/$/, '');
     const insert = (u, a, p, d) => {
       const text = wordsOf(a);
       const name = text && !sameHost(text, u) ? text : '';
       const own = webURL(a.querySelector('img:not(.emoji)')?.getAttribute('src') || '', location.href);
+      const page = u.hostname === 'github.com' && /^\/[^/]+\/[^/]+\/./.test(u.pathname) ? placeOf(u).split('/').slice(3).join('/') : '';
       const tpl = document.createElement('template');
       tpl.innerHTML = linkCardHTML(u, {
         title: d.title || name || u.hostname,
         host: d.title || name ? u.hostname : '',
-        description: d.title ? d.description : '',
+        description: d.title ? page || d.description : name ? '' : placeOf(u),
         image: own || (d.title && d.image) || '',
         icon: own || !d.title ? '' : d.icon || ''
       }).trim();
