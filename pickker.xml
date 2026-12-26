@@ -1217,6 +1217,7 @@
       gap: var(--space-3);
       padding: var(--space-3);
     }
+    .site-header-inner &gt; button { flex: none; }
     .site-title {
       display: flex;
       flex-direction: column;

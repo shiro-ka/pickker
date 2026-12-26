@@ -18,6 +18,7 @@ body {
   gap: var(--space-3);
   padding: var(--space-3);
 }
+.site-header-inner > button { flex: none; }
 .site-title {
   display: flex;
   flex-direction: column;
