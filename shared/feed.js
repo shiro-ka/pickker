@@ -1,5 +1,6 @@
 (() => {
   //@@use PER
+  //@@use feedFetch
   //@@use BATCH
   //@@use esc
 
@@ -16,7 +17,7 @@
   //@@use feedURL
 
   const zone = archiveMatch
-    ? fetch(HOME + 'feeds/posts/summary?alt=json&max-results=0')
+    ? feedFetch(HOME + 'feeds/posts/summary?alt=json&max-results=0')
       .then(r => r.json())
       .then(d => (d.feed.updated.$t.match(/(?:[+-]\d\d:\d\d|Z)$/) || ['Z'])[0])
       .catch(() => 'Z')
@@ -38,7 +39,7 @@
       const r = await early.response;
       if (r?.ok) return r;
     }
-    return fetch(url);
+    return feedFetch(url);
   };
 
   const readFeed = async start => {
@@ -154,12 +155,14 @@
     ).join('') + '</ul>';
   };
 
-  let current = 0;
+  let current = 0, waitTimer;
   const loadPage = n => {
     current = n;
     cards.innerHTML = loadingHTML;
     cards.setAttribute('aria-busy', 'true');
     document.documentElement.dataset.listWait = '';
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(() => delete document.documentElement.dataset.listWait, 5000);
     fetchPage(n).then(({ entries, total, more }) => {
       if (n !== current) return;
       const totalPages = Math.ceil(total / PER);

@@ -19,6 +19,7 @@
     (() =&gt; {
       const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
       const PER = 12;
+      const feedFetch = url =&gt; fetch(url, { signal: AbortSignal.timeout(30000) });
       const BATCH = 150;
       const label = (m =&gt; { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
       const query = new URLSearchParams(location.search).get('q') || '';
@@ -31,7 +32,7 @@
       setTimeout(() =&gt; delete dataset.listWait, 5000);
       if (archiveMatch) return;
       const url = feedURL(query ? 1 : (cur - 1) * PER + 1);
-      window.pickkerEarlyFeed = { url, response: fetch(url).catch(() =&gt; null) };
+      window.pickkerEarlyFeed = { url, response: feedFetch(url).catch(() =&gt; null) };
     })();
     //]]&gt;
     </script>
@@ -503,7 +504,8 @@
       };
     };
 
-    const LT = '\uE000';
+    const LT = '\u0001';
+    const TEXT_LT = /&lt;(?!(?:https?:\/\/|mailto:)[^\s&lt;&gt;]+&gt;|[\w.+-]+@[\w-]+(?:\.[\w-]+)+&gt;)/g;
     let md;
     function markdownToHTML(src) {
       if (!md) {
@@ -601,7 +603,7 @@
     function renderMarkdown() {
       const el = $('.js-post-body');
       if (!el || !window.markdownit || document.documentElement.dataset.markdown === 'off') return;
-      const decode = s =&gt; { const t = document.createElement('textarea'); t.innerHTML = s; return t.value.replaceAll('&lt;', LT); };
+      const decode = s =&gt; { const t = document.createElement('textarea'); t.innerHTML = s; return t.value.replace(TEXT_LT, LT); };
       const html = el.innerHTML.replace(/&lt;p(?=[\s&gt;])[^&gt;]*&gt;\s*/gi, '').replace(/\s*&lt;\/p&gt;/gi, '\n\n');
       const TAG = /&lt;!--[\s\S]*?--&gt;|&lt;\/?[a-zA-Z][^\s\/&gt;]*(?:\s+[^\s"'&gt;\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=&lt;&gt;`]+))?)*\s*\/?&gt;/g;
       let text = '', last = 0;
@@ -791,7 +793,7 @@
       const fromBlog = async u =&gt; {
         const j = await getJSON(`${location.origin}/feeds/posts/summary?alt=json&amp;max-results=1&amp;path=${encodeURIComponent(u.pathname)}`);
         const e = j.feed.entry?.[0];
-        if (!e) throw new Error('entry');
+        if (!e || new URL(e.link.find(l =&gt; l.rel === 'alternate').href).pathname !== u.pathname) throw new Error('entry');
         return { title: clean(e.title?.$t), image: webURL(sizedImage(e.media$thumbnail?.url || '', 'w600-rw')) };
       };
       const fromAMO = async u =&gt; {
@@ -847,7 +849,7 @@
       const targets = new Map();
       $$('.js-post-body a[href]').forEach(a =&gt; {
         const href = webURL(a.getAttribute('href'));
-        if (!href) return;
+        if (!href || (a.querySelector('img:not(.emoji)') &amp;&amp; !wordsOf(a))) return;
         const p = a.closest('p');
         if (p &amp;&amp; p.children.length === 1 &amp;&amp; p.firstElementChild === a &amp;&amp; p.textContent.trim() === a.textContent.trim()) {
           targets.set(a, { u: new URL(href), p });
@@ -872,6 +874,7 @@
   //&lt;![CDATA[
   (() =&gt; {
     const PER = 12;
+    const feedFetch = url =&gt; fetch(url, { signal: AbortSignal.timeout(30000) });
     const BATCH = 150;
     const esc = s =&gt; String(s).replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({ '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;', "'": '&amp;#39;' })[c]);
 
@@ -888,7 +891,7 @@
     const feedURL = (start, more = {}) =&gt; HOME + 'feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') + '?' + new URLSearchParams({ alt: 'json', 'max-results': query ? BATCH : PER, 'start-index': start, ...(query &amp;&amp; { q: query }), ...more });
 
     const zone = archiveMatch
-      ? fetch(HOME + 'feeds/posts/summary?alt=json&amp;max-results=0')
+      ? feedFetch(HOME + 'feeds/posts/summary?alt=json&amp;max-results=0')
         .then(r =&gt; r.json())
         .then(d =&gt; (d.feed.updated.$t.match(/(?:[+-]\d\d:\d\d|Z)$/) || ['Z'])[0])
         .catch(() =&gt; 'Z')
@@ -910,7 +913,7 @@
         const r = await early.response;
         if (r?.ok) return r;
       }
-      return fetch(url);
+      return feedFetch(url);
     };
 
     const readFeed = async start =&gt; {
@@ -995,12 +998,14 @@
       ).join('') + '&lt;/ul&gt;';
     };
 
-    let current = 0;
+    let current = 0, waitTimer;
     const loadPage = n =&gt; {
       current = n;
       cards.innerHTML = loadingHTML;
       cards.setAttribute('aria-busy', 'true');
       document.documentElement.dataset.listWait = '';
+      clearTimeout(waitTimer);
+      waitTimer = setTimeout(() =&gt; delete document.documentElement.dataset.listWait, 5000);
       fetchPage(n).then(({ entries, total, more }) =&gt; {
         if (n !== current) return;
         const totalPages = Math.ceil(total / PER);

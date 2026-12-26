@@ -1,6 +1,7 @@
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
 const PER = 12;
+const feedFetch = url => fetch(url, { signal: AbortSignal.timeout(30000) });
 const BATCH = 150;
 const label = (m => { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
 const query = new URLSearchParams(location.search).get('q') || '';

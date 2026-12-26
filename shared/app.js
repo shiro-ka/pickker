@@ -133,7 +133,8 @@
     };
   };
 
-  const LT = '\uE000';
+  const LT = '\u0001';
+  const TEXT_LT = /<(?!(?:https?:\/\/|mailto:)[^\s<>]+>|[\w.+-]+@[\w-]+(?:\.[\w-]+)+>)/g;
   let md;
   function markdownToHTML(src) {
     if (!md) {
@@ -236,7 +237,7 @@
   function renderMarkdown() {
     const el = $('.js-post-body');
     if (!el || !window.markdownit || document.documentElement.dataset.markdown === 'off') return;
-    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value.replaceAll('<', LT); };
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value.replace(TEXT_LT, LT); };
     const html = el.innerHTML.replace(/<p(?=[\s>])[^>]*>\s*/gi, '').replace(/\s*<\/p>/gi, '\n\n');
     const TAG = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^\s\/>]*(?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/g;
     let text = '', last = 0;
@@ -428,7 +429,7 @@
     const fromBlog = async u => {
       const j = await getJSON(`${location.origin}/feeds/posts/summary?alt=json&max-results=1&path=${encodeURIComponent(u.pathname)}`);
       const e = j.feed.entry?.[0];
-      if (!e) throw new Error('entry');
+      if (!e || new URL(e.link.find(l => l.rel === 'alternate').href).pathname !== u.pathname) throw new Error('entry');
       return { title: clean(e.title?.$t), image: webURL(sizedImage(e.media$thumbnail?.url || '', 'w600-rw')) };
     };
     const fromAMO = async u => {
@@ -499,7 +500,7 @@
     const targets = new Map();
     $$('.js-post-body a[href]').forEach(a => {
       const href = webURL(a.getAttribute('href'));
-      if (!href) return;
+      if (!href || (a.querySelector('img:not(.emoji)') && !wordsOf(a))) return;
       const p = a.closest('p');
       if (p && p.children.length === 1 && p.firstElementChild === a && p.textContent.trim() === a.textContent.trim()) {
         targets.set(a, { u: new URL(href), p });

@@ -19,6 +19,7 @@
     (() =&gt; {
       const HOME = (u =&gt; u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
       const PER = 12;
+      const feedFetch = url =&gt; fetch(url, { signal: AbortSignal.timeout(30000) });
       const BATCH = 150;
       const label = (m =&gt; { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
       const query = new URLSearchParams(location.search).get('q') || '';
@@ -31,7 +32,7 @@
       setTimeout(() =&gt; delete dataset.listWait, 5000);
       if (archiveMatch) return;
       const url = feedURL(query ? 1 : (cur - 1) * PER + 1);
-      window.pickkerEarlyFeed = { url, response: fetch(url).catch(() =&gt; null) };
+      window.pickkerEarlyFeed = { url, response: feedFetch(url).catch(() =&gt; null) };
     })();
     //]]&gt;
     </script>
@@ -47,7 +48,7 @@
     <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
     <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   </b:if>
-  <link href='https://pickker.shiro-ka.workers.dev/82eb641f96/style.css' rel='stylesheet'/>
+  <link href='https://pickker.shiro-ka.workers.dev/6b7447dd28/style.css' rel='stylesheet'/>
 &lt;/head&gt;&lt;!--</head>--&gt;
 <body data-suisou='min-screen' data-suisou-body='' data-suisou-layout='stack gap-0'>
   <header class='site-header'>
@@ -213,14 +214,14 @@
   </footer>
   <dialog aria-label='画像の拡大' class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
 
-  <script src='https://pickker.shiro-ka.workers.dev/82eb641f96/app.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/6b7447dd28/app.js'></script>
 
   <b:if cond='data:view.isMultipleItems'>
-  <script src='https://pickker.shiro-ka.workers.dev/82eb641f96/feed.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/6b7447dd28/feed.js'></script>
   </b:if>
 
   <b:if cond='data:view.isPost'>
-  <script src='https://pickker.shiro-ka.workers.dev/82eb641f96/related.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/6b7447dd28/related.js'></script>
   </b:if>
 </body>
 </html>

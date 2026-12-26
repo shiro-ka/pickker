@@ -56,7 +56,7 @@ function run(dir, url, feed = FEED, fetchImpl = null, early = false) {
     location: { pathname: u.pathname, search: u.search, origin: u.origin, href: url },
     history: { pushState() {}, replaceState() {} },
     fetch: f => (requested.push(f), fetchImpl ? fetchImpl(f) : Promise.resolve({ ok: true, json: () => Promise.resolve(feed) })),
-    URL, URLSearchParams, Date, Math, console, setTimeout: (f, ms) => setTimeout(f, ms).unref(),
+    URL, URLSearchParams, Date, Math, console, setTimeout: (f, ms) => setTimeout(f, ms).unref(), clearTimeout, AbortSignal,
     scrollTo() {}, addEventListener() {},
   };
   sandbox.window = sandbox;

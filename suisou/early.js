@@ -1,6 +1,7 @@
 (() => {
   const HOME = (u => u.origin + u.pathname)(new URL(document.documentElement.dataset.home || '/', location.href));
   const PER = 12;
+  const feedFetch = url => fetch(url, { signal: AbortSignal.timeout(30000) });
   const BATCH = 150;
   const label = (m => { try { return m ? decodeURIComponent(m[1]) : ''; } catch { return m[1]; } })(location.pathname.match(/^\/search\/label\/([^/]+)/));
   const query = new URLSearchParams(location.search).get('q') || '';
@@ -13,5 +14,5 @@
   setTimeout(() => delete dataset.listWait, 5000);
   if (archiveMatch) return;
   const url = feedURL(query ? 1 : (cur - 1) * PER + 1);
-  window.pickkerEarlyFeed = { url, response: fetch(url).catch(() => null) };
+  window.pickkerEarlyFeed = { url, response: feedFetch(url).catch(() => null) };
 })();
