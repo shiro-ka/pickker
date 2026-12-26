@@ -516,6 +516,7 @@ body {
 :where(body button, .button) > svg {
   width: var(--size-icon);
   height: var(--size-icon);
+  max-width: none;
   margin-block: calc((1lh - var(--size-icon)) / 2);
   flex: none;
 }
@@ -787,7 +788,7 @@ body {
   border: 0;
   border-radius: 0;
   background: transparent;
-  flex: 1 1 auto;
+  flex: 1 9999 auto;
   min-width: 0;
 }
 .field > :where(input, textarea):focus-visible {
@@ -836,6 +837,7 @@ body {
 .tag > svg {
   width: var(--size-icon-small);
   height: var(--size-icon-small);
+  max-width: none;
   margin-block: 0;
   flex: none;
 }
@@ -983,6 +985,7 @@ body {
   vertical-align: -0.125em;
   width: 1em;
   height: 1em;
+  max-width: none;
   flex: none;
 }
 :where(.typeset) {
@@ -1164,7 +1167,6 @@ body {
   gap: var(--space-3);
   padding: var(--space-3);
 }
-.site-header-inner > button { flex: none; }
 .site-title {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,4 @@
-/*! Suisou bd5e2ff — 全部入り（テーマ切替あり）
+/*! Suisou 57a4ef2 — 全部入り（テーマ切替あり）
  * https://github.com/shiro-ka/Suisou
  * 生成物。編集しない。 */
 [data-suisou-theme] {
@@ -651,6 +651,7 @@
 :where([data-suisou-body] button, [data-suisou-button]) > svg {
   width: var(--suisou-size-icon);
   height: var(--suisou-size-icon);
+  max-width: none;
   margin-block: calc((1lh - var(--suisou-size-icon)) / 2);
   flex: none;
 }
@@ -1072,7 +1073,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  flex: 1 1 auto;
+  flex: 1 9999 auto;
   min-width: 0;
 }
 [data-suisou-item~="field"] > :where(input, textarea, select):focus-visible { outline: none; }
@@ -1108,6 +1109,7 @@
   padding: 0;
   overflow: hidden;
   object-fit: cover;
+  max-width: none;
 }
 [data-suisou-item~="circle"] {
   width: var(--suisou-size-circle, 2rem);
@@ -1166,6 +1168,7 @@
 [data-suisou-item~="tag"] > svg {
   width: var(--suisou-size-icon-small);
   height: var(--suisou-size-icon-small);
+  max-width: none;
   margin-block: 0;
   flex: none;
 }
@@ -1686,7 +1689,7 @@ progress:not(:indeterminate)[data-suisou-loading~="simple"]::-moz-progress-bar {
 }
 @property --suisou-type-size { syntax: "*"; inherits: false; }
 @property --suisou-type-lh { syntax: "*"; inherits: false; }
-:where(svg[data-suisou-text]) { display: inline-block; vertical-align: -0.125em; width: 1em; height: 1em; flex: none; }
+:where(svg[data-suisou-text]) { display: inline-block; vertical-align: -0.125em; width: 1em; height: 1em; max-width: none; flex: none; }
 svg:is([data-suisou-text~="fs-12"], [data-suisou-text~="fs-14"], [data-suisou-text~="fs-16"], [data-suisou-text~="fs-20"], [data-suisou-text~="fs-24"], [data-suisou-text~="fs-28"], [data-suisou-text~="fs-32"]) { width: 1em; height: 1em; }
 :where([data-suisou-text~="typeset"]) { --suisou-type-size: var(--suisou-fs-14); --suisou-type-lh: var(--suisou-lh-14); }
 [data-suisou-text~="fs-12"] { --suisou-type-size: var(--suisou-fs-12); --suisou-type-lh: var(--suisou-lh-12); }
