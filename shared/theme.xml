@@ -280,6 +280,16 @@
       <!--@@suisou-->
       <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-layout='stack gap-3' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
       <!--@@end-->
+        <form action='/search' class='site-search' method='get' role='search'>
+          <!--@@css-->
+          <div class='field'>
+          <!--@@end-->
+          <!--@@suisou-->
+          <div data-suisou-item='field'>
+          <!--@@end-->
+            <input aria-label='ブログ内を検索' expr:value='data:view.search.query' name='q' placeholder='ブログ内を検索' type='search'/>
+          </div>
+        </form>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <!--@@css-->
           <section class='side-toc panel js-side-toc'>

@@ -160,6 +160,11 @@
         </b:widget>
       </b:section>
       <nav aria-label='サイドメニュー' class='side-nav drawer dock js-side-nav' id='side-nav' popover=''>
+        <form action='/search' class='site-search' method='get' role='search'>
+          <div class='field'>
+            <input aria-label='ブログ内を検索' expr:value='data:view.search.query' name='q' placeholder='ブログ内を検索' type='search'/>
+          </div>
+        </form>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc panel js-side-toc'>
             <h2 class='side-heading'>目次</h2>

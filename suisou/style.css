@@ -3,6 +3,7 @@
 :root {
   --suisou-font: "Font Aq UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   --pickker-side: 18rem;
+  --pickker-header: 3rem;
   --pickker-media-width: 40rem;
   --pickker-media-height: min(30rem, 50svh);
   --pickker-zoom-width: 95vw;
@@ -48,6 +49,7 @@
 .side-posts:has(> .js-side-label) > .side-posts-popular:nth-child(n + 2) { display: none; }
 
 @media (width >= 1024px) {
+  .side-nav .site-search { display: none; }
   .site-body { grid-template-columns: minmax(0, 1fr) var(--pickker-side); }
   .side-nav[popover]:not(:popover-open) {
     top: var(--suisou-space-3);
@@ -57,13 +59,26 @@
 @media (width < 1024px) {
   .site-body { align-content: start; }
   :root[data-list-wait] :is(.side-popular, .site-footer) { display: none; }
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--suisou-color-bg);
+  .site-header .site-search,
+  .site-title > span + span { display: none; }
+  .site-header-inner {
+    min-height: var(--pickker-header);
+    padding-block: 0;
   }
-  .post-body :is(h2, h3, h4) { scroll-margin-top: 5rem; }
+  .site-title > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .side-nav .site-search { width: auto; }
+}
+@media screen and (width < 1024px) {
+  :root { scroll-padding-top: calc(var(--pickker-header) + var(--suisou-space-3)); }
+  .post {
+    max-height: calc(100svh - var(--pickker-header) - var(--suisou-space-3));
+    overflow-y: auto;
+  }
+  .post-body :is(h2, h3, h4) { scroll-margin-top: var(--suisou-space-3); }
 }
 
 .post-body .table-scroll {

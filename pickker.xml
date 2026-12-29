@@ -1202,6 +1202,7 @@
 
     :root {
       --pickker-side: 18rem;
+      --pickker-header: 3rem;
       --pickker-media-width: 40rem;
       --pickker-media-height: min(30rem, 50svh);
       --pickker-zoom-width: 95vw;
@@ -1305,6 +1306,7 @@
     .side-posts:has(&gt; .js-side-label) &gt; .side-posts-popular:nth-child(n + 2) { display: none; }
 
     @media (width &gt;= 1024px) {
+      .side-nav .site-search { display: none; }
       .site-body { grid-template-columns: minmax(0, 1fr) var(--pickker-side); }
       .site-menu { display: none; }
       .side-nav[popover]:not(:popover-open) {
@@ -1318,13 +1320,26 @@
     @media (width &lt; 1024px) {
       .site-body { align-content: start; }
       :root[data-list-wait] :is(.side-popular, .site-footer) { display: none; }
-      .site-header {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        background: var(--color-bg);
+      .site-header .site-search,
+      .site-title &gt; span + span { display: none; }
+      .site-header-inner {
+        min-height: var(--pickker-header);
+        padding-block: 0;
       }
-      .post-body :is(h2, h3, h4) { scroll-margin-top: 5rem; }
+      .site-title &gt; span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .side-nav .site-search { width: auto; }
+    }
+    @media screen and (width &lt; 1024px) {
+      :root { scroll-padding-top: calc(var(--pickker-header) + var(--space-3)); }
+      .post {
+        max-height: calc(100svh - var(--pickker-header) - var(--space-3));
+        overflow-y: auto;
+      }
+      .post-body :is(h2, h3, h4) { scroll-margin-top: var(--space-3); }
     }
 
     .post-body .table-scroll {
@@ -1626,6 +1641,11 @@
         </b:widget>
       </b:section>
       <nav aria-label='サイドメニュー' class='side-nav drawer dock js-side-nav' id='side-nav' popover=''>
+        <form action='/search' class='site-search' method='get' role='search'>
+          <div class='field'>
+            <input aria-label='ブログ内を検索' expr:value='data:view.search.query' name='q' placeholder='ブログ内を検索' type='search'/>
+          </div>
+        </form>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc panel js-side-toc'>
             <h2 class='side-heading'>目次</h2>
@@ -1731,7 +1751,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () =&gt; {
-      for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, setupWideTables, markZoomable, loadLinkCards]) {
+      for (const step of [renderMarkdown, buildTOC, setupTOCHighlight, setupWideTables, keepPlace, markZoomable, loadLinkCards]) {
         try { step(); } catch (e) { console.error(e); }
       }
     });
@@ -1960,6 +1980,9 @@
       const headings = [...$$('.js-post-body :is(h2, h3, h4)')];
       if (!headings.length) return;
       const LINE = 225;
+      const box = $('.js-post-body').closest('article');
+      const atEnd = () =&gt; innerHeight + scrollY &gt;= document.documentElement.scrollHeight - 1
+        || (box.scrollHeight &gt; box.clientHeight + 1 &amp;&amp; box.scrollTop + box.clientHeight &gt;= box.scrollHeight - 1);
       let lastActive = null;
 
       const update = () =&gt; {
@@ -1970,7 +1993,7 @@
         }
         const target = headings.find(h =&gt; new URL('#' + h.id, location.href).hash === location.hash);
         const top = target?.getBoundingClientRect().top;
-        if (target &amp;&amp; top &gt; LINE &amp;&amp; top &lt; innerHeight &amp;&amp; innerHeight + scrollY &gt;= document.documentElement.scrollHeight - 1) current = target;
+        if (target &amp;&amp; top &gt; LINE &amp;&amp; top &lt; innerHeight &amp;&amp; atEnd()) current = target;
         links.forEach(a =&gt; {
           const on = !!current &amp;&amp; a.getAttribute('href') === '#' + current.id;
           if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
@@ -1983,7 +2006,7 @@
       };
       const io = new IntersectionObserver(update, { rootMargin: `-${LINE}px 0px 0px 0px` });
       headings.forEach(h =&gt; io.observe(h));
-      addEventListener('scrollend', update);
+      addEventListener('scrollend', update, true);
       addEventListener('hashchange', update);
     }
 
@@ -2007,6 +2030,23 @@
       }));
       new Set(tables.map(t =&gt; t.parentElement)).forEach(p =&gt; ro.observe(p));
       document.fonts?.ready.then(() =&gt; tables.forEach(fit));
+    }
+
+    function keepPlace() {
+      const box = $('.js-post-body')?.closest('article');
+      if (!box) return;
+      const parts = $('.js-post-body').children;
+      const gap = el =&gt; el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      const goBack = () =&gt; {
+        const { place } = history.state || {};
+        if (place &amp;&amp; parts[place[0]]) box.scrollTop += gap(parts[place[0]]) - place[1];
+      };
+      if (!location.hash) goBack();
+      addEventListener('popstate', goBack);
+      box.addEventListener('scrollend', () =&gt; {
+        const i = [...parts].findIndex(el =&gt; gap(el) + el.offsetHeight &gt; 0);
+        if (i &gt;= 0) history.replaceState({ ...history.state, place: [i, gap(parts[i])] }, '');
+      });
     }
 
     function markZoomable() {
@@ -2148,7 +2188,7 @@
           const t = targets.get(e.target);
           if (t) fetchCard(t.u, e.target, t.p);
         });
-      }, { rootMargin: '1500px' });
+      }, { rootMargin: '1500px', scrollMargin: '1500px' });
       targets.forEach((_, a) =&gt; io.observe(a));
     }
   })();

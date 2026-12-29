@@ -48,7 +48,7 @@
     <script crossorigin='anonymous' defer='defer' integrity='sha384-bWzHiMNUM1IUEAvXG1AKK4I2GvZTOM+a1a4gKj90vO+65ETsMbwmqkvfNvjJFpnh' src='https://cdn.jsdelivr.net/npm/markdown-it-container@4.0.0/dist/markdown-it-container.min.js'></script>
     <script crossorigin='anonymous' defer='defer' integrity='sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU' src='https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js'></script>
   </b:if>
-  <link href='https://pickker.shiro-ka.workers.dev/4db4f79e75/style.css' rel='stylesheet'/>
+  <link href='https://pickker.shiro-ka.workers.dev/b734125a7c/style.css' rel='stylesheet'/>
 &lt;/head&gt;&lt;!--</head>--&gt;
 <body data-suisou='min-screen' data-suisou-body='' data-suisou-layout='stack gap-0'>
   <header class='site-header'>
@@ -178,6 +178,11 @@
         </b:widget>
       </b:section>
       <nav aria-label='サイドメニュー' class='side-nav js-side-nav' data-suisou-layout='stack gap-3' data-suisou-tray='drawer right m:dock' id='side-nav' popover=''>
+        <form action='/search' class='site-search' method='get' role='search'>
+          <div data-suisou-item='field'>
+            <input aria-label='ブログ内を検索' expr:value='data:view.search.query' name='q' placeholder='ブログ内を検索' type='search'/>
+          </div>
+        </form>
         <b:if cond='data:view.isPost or data:view.isPage'>
           <section class='side-toc js-side-toc' data-suisou-tray=''>
             <h2 class='side-heading' data-suisou='mb-2' data-suisou-text='fs-14 fw-700'>目次</h2>
@@ -214,14 +219,14 @@
   </footer>
   <dialog aria-label='画像の拡大' class='image-modal js-image-modal' data-suisou-tray=''><img alt=''/></dialog>
 
-  <script src='https://pickker.shiro-ka.workers.dev/4db4f79e75/app.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/b734125a7c/app.js'></script>
 
   <b:if cond='data:view.isMultipleItems'>
-  <script src='https://pickker.shiro-ka.workers.dev/4db4f79e75/feed.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/b734125a7c/feed.js'></script>
   </b:if>
 
   <b:if cond='data:view.isPost'>
-  <script src='https://pickker.shiro-ka.workers.dev/4db4f79e75/related.js'></script>
+  <script src='https://pickker.shiro-ka.workers.dev/b734125a7c/related.js'></script>
   </b:if>
 </body>
 </html>

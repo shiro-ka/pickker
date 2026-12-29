@@ -53,7 +53,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, setupWideTables, markZoomable, loadLinkCards]) {
+    for (const step of [renderMarkdown, markCarousel, buildTOC, setupTOCHighlight, setupWideTables, keepPlace, markZoomable, loadLinkCards]) {
       try { step(); } catch (e) { console.error(e); }
     }
   });
@@ -282,6 +282,9 @@
     const headings = [...$$('.js-post-body :is(h2, h3, h4)')];
     if (!headings.length) return;
     const LINE = 225;
+    const box = $('.js-post-body').closest('article');
+    const atEnd = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 1
+      || (box.scrollHeight > box.clientHeight + 1 && box.scrollTop + box.clientHeight >= box.scrollHeight - 1);
     let lastActive = null;
 
     const update = () => {
@@ -292,7 +295,7 @@
       }
       const target = headings.find(h => new URL('#' + h.id, location.href).hash === location.hash);
       const top = target?.getBoundingClientRect().top;
-      if (target && top > LINE && top < innerHeight && innerHeight + scrollY >= document.documentElement.scrollHeight - 1) current = target;
+      if (target && top > LINE && top < innerHeight && atEnd()) current = target;
       links.forEach(a => {
         const on = !!current && a.getAttribute('href') === '#' + current.id;
         if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
@@ -305,7 +308,7 @@
     };
     const io = new IntersectionObserver(update, { rootMargin: `-${LINE}px 0px 0px 0px` });
     headings.forEach(h => io.observe(h));
-    addEventListener('scrollend', update);
+    addEventListener('scrollend', update, true);
     addEventListener('hashchange', update);
   }
 
@@ -333,6 +336,23 @@
     }));
     new Set(tables.map(t => t.parentElement)).forEach(p => ro.observe(p));
     document.fonts?.ready.then(() => tables.forEach(fit));
+  }
+
+  function keepPlace() {
+    const box = $('.js-post-body')?.closest('article');
+    if (!box) return;
+    const parts = $('.js-post-body').children;
+    const gap = el => el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const goBack = () => {
+      const { place } = history.state || {};
+      if (place && parts[place[0]]) box.scrollTop += gap(parts[place[0]]) - place[1];
+    };
+    if (!location.hash) goBack();
+    addEventListener('popstate', goBack);
+    box.addEventListener('scrollend', () => {
+      const i = [...parts].findIndex(el => gap(el) + el.offsetHeight > 0);
+      if (i >= 0) history.replaceState({ ...history.state, place: [i, gap(parts[i])] }, '');
+    });
   }
 
   function markZoomable() {
@@ -474,7 +494,7 @@
         const t = targets.get(e.target);
         if (t) fetchCard(t.u, e.target, t.p);
       });
-    }, { rootMargin: '1500px' });
+    }, { rootMargin: '1500px', scrollMargin: '1500px' });
     targets.forEach((_, a) => io.observe(a));
   }
 })();
