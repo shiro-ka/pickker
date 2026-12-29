@@ -2043,6 +2043,13 @@
       };
       if (!location.hash) goBack();
       addEventListener('popstate', goBack);
+      let lowest = box.scrollTop;
+      box.addEventListener('scroll', () =&gt; {
+        const up = lowest - box.scrollTop;
+        if (up &gt; 0 &amp;&amp; up &lt;= 8) return;
+        if (up &gt; 8 &amp;&amp; scrollY &gt; 0) scrollTo({ top: 0, behavior: motion });
+        lowest = box.scrollTop;
+      }, { passive: true });
       box.addEventListener('scrollend', () =&gt; {
         const i = [...parts].findIndex(el =&gt; gap(el) + el.offsetHeight &gt; 0);
         if (i &gt;= 0) history.replaceState({ ...history.state, place: [i, gap(parts[i])] }, '');

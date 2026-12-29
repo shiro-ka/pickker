@@ -358,6 +358,13 @@
     };
     if (!location.hash) goBack();
     addEventListener('popstate', goBack);
+    let lowest = box.scrollTop;
+    box.addEventListener('scroll', () => {
+      const up = lowest - box.scrollTop;
+      if (up > 0 && up <= 8) return;
+      if (up > 8 && scrollY > 0) scrollTo({ top: 0, behavior: motion });
+      lowest = box.scrollTop;
+    }, { passive: true });
     box.addEventListener('scrollend', () => {
       const i = [...parts].findIndex(el => gap(el) + el.offsetHeight > 0);
       if (i >= 0) history.replaceState({ ...history.state, place: [i, gap(parts[i])] }, '');
