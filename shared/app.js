@@ -459,6 +459,26 @@
       if (!e || new URL(e.link.find(l => l.rel === 'alternate').href).pathname !== u.pathname) throw new Error('entry');
       return { title: clean(e.title?.$t), image: webURL(sizedImage(e.media$thumbnail?.url || '', 'w600-rw')) };
     };
+    const movedHere = u => new Promise((resolve, reject) => {
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-same-origin');
+      frame.hidden = true;
+      frame.src = u.href;
+      const end = (settle, v) => { clearInterval(poll); clearTimeout(limit); frame.remove(); settle(v); };
+      const poll = setInterval(() => {
+        try {
+          const at = frame.contentWindow.location;
+          if (at.href !== 'about:blank') at.pathname === u.pathname ? end(resolve) : end(reject, new Error('path'));
+        } catch (e) { end(reject, e); }
+      }, 50);
+      const limit = setTimeout(() => end(reject, new Error('timeout')), WAIT);
+      document.body.append(frame);
+    });
+    const fromOldBlog = async u => {
+      const d = await fromBlog(u);
+      await movedHere(u);
+      return d;
+    };
     const fromAMO = async u => {
       const slug = u.pathname.match(/^\/(?:[\w-]+\/)?(?:firefox|android)\/addon\/([^/]+)/)?.[1];
       if (!slug) throw new Error('slug');
@@ -473,6 +493,7 @@
     };
     const lookup = u => {
       if (u.hostname === home) return fromBlog(u).catch(() => fromPage(u.href));
+      if (/\.blogspot\.[a-z.]+$/.test(u.hostname)) return fromOldBlog(u).catch(() => fromPage(u.href));
       if (u.hostname === 'addons.mozilla.org') return fromAMO(u);
       if (u.hostname === 'github.com') return fromGitHub(u);
       return fromPage(u.href);

@@ -2126,6 +2126,26 @@
         if (!e || new URL(e.link.find(l =&gt; l.rel === 'alternate').href).pathname !== u.pathname) throw new Error('entry');
         return { title: clean(e.title?.$t), image: webURL(sizedImage(e.media$thumbnail?.url || '', 'w600-rw')) };
       };
+      const movedHere = u =&gt; new Promise((resolve, reject) =&gt; {
+        const frame = document.createElement('iframe');
+        frame.setAttribute('sandbox', 'allow-same-origin');
+        frame.hidden = true;
+        frame.src = u.href;
+        const end = (settle, v) =&gt; { clearInterval(poll); clearTimeout(limit); frame.remove(); settle(v); };
+        const poll = setInterval(() =&gt; {
+          try {
+            const at = frame.contentWindow.location;
+            if (at.href !== 'about:blank') at.pathname === u.pathname ? end(resolve) : end(reject, new Error('path'));
+          } catch (e) { end(reject, e); }
+        }, 50);
+        const limit = setTimeout(() =&gt; end(reject, new Error('timeout')), WAIT);
+        document.body.append(frame);
+      });
+      const fromOldBlog = async u =&gt; {
+        const d = await fromBlog(u);
+        await movedHere(u);
+        return d;
+      };
       const fromAMO = async u =&gt; {
         const slug = u.pathname.match(/^\/(?:[\w-]+\/)?(?:firefox|android)\/addon\/([^/]+)/)?.[1];
         if (!slug) throw new Error('slug');
@@ -2140,6 +2160,7 @@
       };
       const lookup = u =&gt; {
         if (u.hostname === home) return fromBlog(u).catch(() =&gt; fromPage(u.href));
+        if (/\.blogspot\.[a-z.]+$/.test(u.hostname)) return fromOldBlog(u).catch(() =&gt; fromPage(u.href));
         if (u.hostname === 'addons.mozilla.org') return fromAMO(u);
         if (u.hostname === 'github.com') return fromGitHub(u);
         return fromPage(u.href);
